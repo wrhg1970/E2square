@@ -13,6 +13,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { createClient } from "@/lib/supabase/server";
 import { googleEnv } from "@/modules/google/config";
 import { createTemplate, deleteTemplate, duplicateTemplate, updateTemplate } from "@/modules/email/actions";
+import { BulkList } from "@/modules/email/bulk-list";
 import { ComposeForm } from "@/modules/email/compose-form";
 import { categoryTone, fillTemplate, templateCategories, templateVariables, type TemplateCategory } from "@/modules/email/templates";
 
@@ -38,7 +39,7 @@ function TemplateFields({ t }: { t?: Template }) {
 
 export default async function EmailPage({ searchParams }: PageProps<"/correos">) {
   const sp = await searchParams;
-  const view = sp.ver === "redactar" || sp.ver === "historial" ? sp.ver : "plantillas";
+  const view = sp.ver === "redactar" || sp.ver === "historial" || sp.ver === "masivo" ? sp.ver : "plantillas";
   const q = str(sp.q);
   const category = str(sp.categoria) in templateCategories ? str(sp.categoria) : "";
   const supabase = await createClient();
@@ -54,6 +55,7 @@ export default async function EmailPage({ searchParams }: PageProps<"/correos">)
     <Segmented label="Sección" items={[
       { href: "/correos", label: `Plantillas (${templates.length})`, current: view === "plantillas" },
       { href: "/correos?ver=redactar", label: "Redactar", current: view === "redactar" },
+      { href: "/correos?ver=masivo", label: "Envío masivo", current: view === "masivo" },
       { href: "/correos?ver=historial", label: "Historial de envíos", current: view === "historial" },
     ]} />
   );
@@ -75,6 +77,8 @@ export default async function EmailPage({ searchParams }: PageProps<"/correos">)
         <p role="alert" className="text-sm text-red-700">No se pudieron cargar las plantillas. Recarga la página.</p>
       ) : view === "historial" ? (
         <History q={q} onlyCrm={sp.origen === "crm"} templates={templates} />
+      ) : view === "masivo" ? (
+        <BulkList templates={templates} />
       ) : view === "redactar" ? (
         <Compose sp={sp} templates={templates} />
       ) : !templates.length ? (

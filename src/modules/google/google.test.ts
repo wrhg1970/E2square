@@ -53,4 +53,13 @@ describe("buildRawEmail", () => {
     const body = mime.split("\r\n\r\n")[1].replace(/\r\n/g, "");
     expect(Buffer.from(body, "base64").toString()).toBe("Hola\r\nAdiós");
   });
+
+  it("agrega encabezados extra (baja de un clic) sin dejar inyectar otros", () => {
+    const mime = Buffer.from(buildRawEmail("ana@uno.mx", "Hola", "Texto", {
+      "List-Unsubscribe": "<https://crm.x/api/baja/abc>\r\nBcc: x@y.z", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    }), "base64url").toString();
+    expect(mime).toContain("List-Unsubscribe: <https://crm.x/api/baja/abc>Bcc: x@y.z\r\n");
+    expect(mime).toContain("List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n");
+    expect(mime).not.toMatch(/^Bcc:/m);
+  });
 });
