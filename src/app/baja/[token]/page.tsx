@@ -1,3 +1,6 @@
+// Página pública que depende del token de la liga: se renderiza por request.
+export const instant = false;
+
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
