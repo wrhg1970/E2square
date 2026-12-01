@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import type { z } from "zod";
 import { dbErrorMessage, type ActionState } from "@/lib/action-state";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { CURRENCIES } from "@/modules/catalog/labels";
 import { scoreWeightsSchema } from "@/modules/institutions/scoring";
@@ -33,13 +35,33 @@ export async function createOffice(_prev: ActionState, formData: FormData) {
   return insertInto("offices", officeSchema, formData, "Oficina creada.");
 }
 
-export async function createInvitation(_prev: ActionState, formData: FormData) {
-  return insertInto(
-    "invitations",
-    invitationSchema,
-    formData,
-    "Invitación registrada. Ahora crea el usuario en Supabase (Authentication > Add user) con ese correo.",
-  );
+export async function createInvitation(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = invitationSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const [{ data: orgId }, { data: allowed }] = await Promise.all([
+    supabase.rpc("current_org_id"),
+    supabase.rpc("has_permission", { permission: "admin.users" }),
+  ]);
+  if (!orgId) return { error: "Tu sesión expiró. Vuelve a iniciar sesión." };
+  if (!allowed) return { error: "No tienes permiso para invitar usuarios." };
+  const { error } = await supabase.from("invitations").insert({ ...parsed.data, organization_id: orgId });
+  // 23505: ya estaba invitada; volver a invitar solo reenvía el correo.
+  if (error && error.code !== "23505") return { error: dbErrorMessage(error) };
+  revalidatePath("/administracion");
+  return sendInvitationEmail(parsed.data.email);
+}
+
+async function sendInvitationEmail(email: string): Promise<ActionState> {
+  const manual = "Ahora crea el usuario en Supabase (Authentication > Add user) con ese correo.";
+  const admin = createAdminClient();
+  if (!admin) return { success: `Invitación registrada, pero el correo no se envía: falta SUPABASE_SERVICE_ROLE_KEY en Vercel. ${manual}` };
+  const origin = (await headers()).get("origin");
+  const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${origin}/auth/invitacion` });
+  if (!error) return { success: `Invitación enviada a ${email}. Que revise también su carpeta de spam.` };
+  if (error.code === "email_exists") return { success: `${email} ya tenía cuenta: ya puede entrar con su contraseña.` };
+  console.error("inviteUserByEmail", error);
+  return { error: `Invitación registrada, pero el correo no salió (${error.message}). ${manual}` };
 }
 
 export async function updateOrgSettings(_prev: ActionState, formData: FormData): Promise<ActionState> {
