@@ -64,17 +64,18 @@ Controles antes de cada entrega: `npm run check` (lint + typecheck + pruebas).
 4. En Authentication > Sign In / Providers desactiva **Allow new users to sign up** (solo se entra por invitación).
 5. En Authentication > URL Configuration agrega `http://localhost:3000/auth/callback` (y la URL de producción cuando exista) a Redirect URLs.
 
-Los siguientes usuarios: regístralos en Administración > Invitaciones con su rol, créalos en Supabase igual que en el paso 3 y pídeles que definan su contraseña con **¿Olvidaste tu contraseña?**.
+Los siguientes usuarios: invítalos en Administración > Usuarios > **Invitar** con su rol. Si `SUPABASE_SERVICE_ROLE_KEY` está en Vercel (paso 8 de abajo), les llega el correo de invitación de Supabase y al abrirlo crean su contraseña. Sin esa variable, créalos en Supabase igual que en el paso 3 y pídeles que definan su contraseña con **¿Olvidaste tu contraseña?**.
 
 ## Publicar para el piloto (Vercel)
 Se usa la misma cuenta de Vercel de los otros proyectos (LetsGo, DLX-IHS).
 1. Vercel > **Add New… > Project** > importa `wrhg1970/E2square` (framework: Next.js, sin cambiar comandos).
-2. En **Environment Variables** agrega `NEXT_PUBLIC_SUPABASE_URL` (`https://rechaurextrdspfofeli.supabase.co`) y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la llave anon/publishable de Supabase > Project Settings > API). Nunca la service_role.
+2. En **Environment Variables** agrega `NEXT_PUBLIC_SUPABASE_URL` (`https://rechaurextrdspfofeli.supabase.co`) y `NEXT_PUBLIC_SUPABASE_ANON_KEY` (la llave anon/publishable de Supabase > Project Settings > API). La service_role solo va en `SUPABASE_SERVICE_ROLE_KEY` (paso 8), nunca en una variable `NEXT_PUBLIC_`.
 3. **Deploy**. Cada merge a `main` se publica solo; cada PR tiene su vista previa.
-4. En Supabase > Authentication > URL Configuration: **Site URL** = la URL de Vercel (por ejemplo `https://e2square.vercel.app`) y en **Redirect URLs** agrega `https://e2square.vercel.app/auth/callback` (y `https://*-wrhg1970-1343s-projects.vercel.app/auth/callback` si quieres probar recuperación de contraseña en las vistas previas). Sin esto, el correo de "olvidé mi contraseña" manda a localhost.
+4. En Supabase > Authentication > URL Configuration: **Site URL** = la URL de Vercel (por ejemplo `https://e2square.vercel.app`) y en **Redirect URLs** agrega `https://e2square.vercel.app/auth/callback` y `https://e2square.vercel.app/auth/invitacion` (lo mismo con tu dominio propio) (y `https://*-wrhg1970-1343s-projects.vercel.app/auth/callback` si quieres probar recuperación de contraseña en las vistas previas). Sin esto, el correo de "olvidé mi contraseña" manda a localhost.
 5. Antes de cada publicación con migraciones nuevas: `npx supabase db push --remote`.
 6. En Supabase > Project Settings > **Data API**, revisa que **Exposed schemas** incluya `public` (y `graphql_public`). Si queda vacío, el API no arranca (log de Postgres: `schema "pg_pgrst_no_exposed_schemas" does not exist`; en la app: error PGRST002 y "Sin acceso todavía" aunque el perfil esté bien).
 7. Correo (recuperar contraseña): el SMTP de fábrica de Supabase solo envía a miembros del equipo de Supabase. Configura SMTP propio en Authentication > Emails > SMTP Settings (Google Workspace: `smtp.gmail.com`, puerto 465, usuario de la cuenta y una contraseña de aplicación) y sube el límite en Authentication > Rate Limits.
+8. Invitaciones por correo: en Vercel agrega `SUPABASE_SERVICE_ROLE_KEY` (Supabase > Project Settings > API Keys > service_role, secreta; solo Production) y vuelve a publicar. El servidor la usa únicamente para `inviteUserByEmail`, después de comprobar que quien invita tiene el permiso `admin.users`. El correo usa la plantilla *Invite user* de Authentication > Emails y el SMTP del paso 7.
 
 ## Google Workspace (Gmail, Calendar y Sheets)
 App OAuth **interna** del Workspace (sirve para todos los dominios de la misma organización, sin revisión de Google).
