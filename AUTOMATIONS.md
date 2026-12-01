@@ -30,3 +30,9 @@ En Administración › Reglas y automatizaciones, el administrador (permiso `adm
 - **Acción:** programar una tarea interna (tipo, asunto y vencimiento en días) para el dueño de la oportunidad. Nunca envía mensajes.
 - **Idempotencia:** no se crea otra tarea de la misma regla mientras la anterior siga pendiente. Las importaciones históricas no disparan reglas.
 - Tabla `stage_automation_rules` con RLS y auditoría (migración 20261225000000).
+
+## Automatizaciones diarias (implementado)
+Corren cada mañana (7:00 a. m. de la Ciudad de México, Vercel Cron `/api/cron/automatizaciones`) con la clave de tareas nocturnas (`CRON_SECRET`). Vienen apagadas; se activan en Administración › Reglas y automatizaciones.
+- **Oportunidad estancada** (`stalled_opportunity`): oportunidad abierta que lleva más días que el plazo de su etapa (`sla_days`, editable por producto) sin actividad hecha en ese plazo ni tarea futura → seguimiento al dueño y tarea "Revisar oportunidad estancada" al líder de su equipo. No se repite mientras siga pendiente.
+- **Tarea vencida que escala** (`overdue_escalation`): tarea pendiente vencida hace más de N días (editable) → tarea al líder del equipo del responsable, una sola vez por tarea. Los avisos al líder no se vuelven a escalar.
+- El líder es `teams.leader_id` del equipo del responsable; si no tiene equipo o es su propio líder, no hay aviso al líder.

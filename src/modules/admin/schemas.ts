@@ -48,9 +48,12 @@ export const exchangeRateSchema = z
 
 // Reglas sugeridas de AUTOMATIONS.md que hoy soporta la base (solo crean tareas internas).
 export const automationRules = {
-  first_contact: { title: "Primer contacto", when: "Al crear una oportunidad, programar una llamada de primer contacto para su dueño." },
-  won_handoff: { title: "Entrega a operación", when: "Al ganar una oportunidad, programar la tarea de entrega a operación." },
-  owner_change: { title: "Oportunidad reasignada", when: "Al cambiar el dueño, programar una revisión para el nuevo responsable." },
+  first_contact: { title: "Primer contacto", when: "Al crear una oportunidad, programar una llamada de primer contacto para su dueño.", daysLabel: "Vence en (días)", daysPill: "vence en" },
+  won_handoff: { title: "Entrega a operación", when: "Al ganar una oportunidad, programar la tarea de entrega a operación.", daysLabel: "Vence en (días)", daysPill: "vence en" },
+  owner_change: { title: "Oportunidad reasignada", when: "Al cambiar el dueño, programar una revisión para el nuevo responsable.", daysLabel: "Vence en (días)", daysPill: "vence en" },
+  // Diarias (7:00 a. m. de la Ciudad de México): el plazo de "estancada" son los días de cada etapa, editables en Productos.
+  stalled_opportunity: { title: "Oportunidad estancada", when: "Cada mañana, si una oportunidad rebasó los días de su etapa sin actividad, programar un seguimiento al dueño y avisar al líder de su equipo.", daysLabel: "Vence en (días)", daysPill: "vence en" },
+  overdue_escalation: { title: "Tarea vencida que escala", when: "Cada mañana, si una tarea lleva vencida más de los días indicados, avisar al líder del equipo del responsable.", daysLabel: "Escalar tras (días vencida)", daysPill: "escala a los" },
 } as const;
 
 export const automationSchema = z.object({
