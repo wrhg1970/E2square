@@ -217,7 +217,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
             </div>
           </Section>
 
-          <Section title="Automatizaciones" hint="Crean tareas internas para el dueño de la oportunidad; nunca envían mensajes. Toca una regla para cambiarla.">
+          <Section title="Automatizaciones" hint="Crean tareas internas en Mi día; nunca envían mensajes. Las diarias usan la clave de tareas nocturnas de Integraciones. Toca una regla para cambiarla.">
             <ul className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
               {Object.entries(automationRules).map(([key, rule]) => {
                 const current = (automations.data ?? []).find((a) => a.key === key);
@@ -226,7 +226,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
                     <details>
                       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm hover:bg-[#f8fafc] [&::-webkit-details-marker]:hidden">
                         <span className="min-w-0 flex-1"><span className="font-semibold">{rule.title}</span> <span className="text-muted-foreground">· {rule.when}</span></span>
-                        {current?.enabled ? <Pill tone="teal">Activa · vence en {current.days} {current.days === 1 ? "día" : "días"}</Pill> : <Pill>Apagada</Pill>}
+                        {current?.enabled ? <Pill tone="teal">Activa · {rule.daysPill} {current.days} {current.days === 1 ? "día" : "días"}</Pill> : <Pill>Apagada</Pill>}
                       </summary>
                       <div className="border-t border-dashed border-border bg-[#f8fafc] px-4 py-3">
                         <ActionForm action={saveAutomation} submitLabel="Guardar" className="flex flex-wrap items-end gap-4">
@@ -234,7 +234,10 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
                           <label className="flex h-9 items-center gap-2 text-sm">
                             <input type="checkbox" name="enabled" defaultChecked={current?.enabled ?? false} /> Activa
                           </label>
-                          <Field label="Vence en (días)" name="days" type="number" min="0" max="90" defaultValue={current?.days ?? 1} className="w-32" />
+                          <Field label={rule.daysLabel} name="days" type="number" min="0" max="90" defaultValue={current?.days ?? (key === "overdue_escalation" ? 2 : 1)} className="w-48" />
+                          {key === "stalled_opportunity" && (
+                            <p className="w-full text-sm text-muted-foreground">Los días de cada etapa se cambian en <Link href="/productos" className="underline">Productos</Link> (Lead 3, Calificado 7, Propuesta 10 y Negociación 14 de inicio). El líder es quien encabeza el equipo del dueño en la pestaña Equipos.</p>
+                          )}
                         </ActionForm>
                       </div>
                     </details>
