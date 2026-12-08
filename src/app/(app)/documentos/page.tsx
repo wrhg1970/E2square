@@ -166,7 +166,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                           <div className="min-w-0">
                             <a href={`/documentos/${d.id}`} className="font-semibold hover:underline">{name}</a>
                             {d.version > 1 && <span className="ml-1.5 rounded bg-muted px-1.5 text-xs">v{d.version}</span>}
-                            <p className="truncate font-mono text-xs text-muted-foreground">{d.title ? `${d.file_name} · ` : ""}{formatSize(d.size_bytes)}</p>
+                            <p className="truncate font-mono text-xs text-muted-foreground">{d.title ? `${d.file_name}, ` : ""}{formatSize(d.size_bytes)}</p>
                             {d.description && <p className="mt-0.5 line-clamp-2 text-xs italic text-muted-foreground">{d.description}</p>}
                           </div>
                         </div>
@@ -174,7 +174,7 @@ export default async function DocumentsPage({ searchParams }: PageProps<"/docume
                       <td className="whitespace-nowrap py-3 pr-4 tabular-nums">{formatDay(dayIn(new Date(d.created_at), "America/Mexico_City"))}</td>
                       <td className="py-3 pr-4"><Pill tone={categoryTone[d.category]}>{documentCategories[d.category as keyof typeof documentCategories] ?? d.category}</Pill></td>
                       <td className="py-3 pr-4">
-                        {link ? <>{link.kind && <span className="text-xs text-muted-foreground">{link.kind} · </span>}<Link href={link.href} className="hover:underline">{link.label}</Link></>
+                        {link ? <>{link.kind && <span className="text-xs text-muted-foreground">{link.kind}, </span>}<Link href={link.href} className="hover:underline">{link.label}</Link></>
                           : <span className="text-muted-foreground">General / Corporativo</span>}
                       </td>
                       <td className="whitespace-nowrap py-3 pr-4">

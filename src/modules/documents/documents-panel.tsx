@@ -24,7 +24,7 @@ export async function DocumentsPanel({ institutionId, opportunityId, productId, 
   const groups = new Map<string, Doc[]>();
   for (const d of (data ?? []) as Doc[]) groups.set(d.root_id, [...(groups.get(d.root_id) ?? []), d]);
   const docs = [...groups.values()].sort((a, b) => b[0].created_at.localeCompare(a[0].created_at));
-  const meta = (d: Doc) => `${documentCategories[d.category as keyof typeof documentCategories]} · ${formatSize(d.size_bytes)} · ${new Date(d.created_at).toLocaleDateString("es-MX")}`;
+  const meta = (d: Doc) => `${documentCategories[d.category as keyof typeof documentCategories]}, ${formatSize(d.size_bytes)}, ${new Date(d.created_at).toLocaleDateString("es-MX")}`;
   return (
     <div className="space-y-3">
       {error && <p role="alert" className="text-sm text-red-700">No se pudieron cargar los documentos.</p>}
@@ -37,7 +37,7 @@ export async function DocumentsPanel({ institutionId, opportunityId, productId, 
                 <span>
                   <a href={`/documentos/${d.id}`} className="font-medium underline">{d.file_name}</a>
                   {d.version > 1 && <span className="ml-1 rounded bg-muted px-1.5 text-xs">v{d.version}</span>}{" "}
-                  <span className="text-muted-foreground">· {meta(d)}</span>
+                  <span className="text-muted-foreground">{meta(d)}</span>
                 </span>
                 {(d.uploaded_by === meId || isAdmin) && (
                   <form action={deleteDocument}>
@@ -51,7 +51,7 @@ export async function DocumentsPanel({ institutionId, opportunityId, productId, 
                   <summary className="cursor-pointer text-muted-foreground">Versiones anteriores ({older.length})</summary>
                   <ul className="mt-1 space-y-1 pl-4">
                     {older.map((o) => (
-                      <li key={o.id}><a href={`/documentos/${o.id}`} className="underline">v{o.version} · {o.file_name}</a> <span className="text-muted-foreground">· {meta(o)}</span></li>
+                      <li key={o.id}><a href={`/documentos/${o.id}`} className="underline">v{o.version}, {o.file_name}</a> <span className="text-muted-foreground">· {meta(o)}</span></li>
                     ))}
                   </ul>
                 </details>

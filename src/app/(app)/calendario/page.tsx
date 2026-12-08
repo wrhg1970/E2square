@@ -112,8 +112,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Calendario</h1>
           <p className="text-sm text-muted-foreground">
-            <span className="first-letter:uppercase inline-block">{title}</span> · {rows.length} {rows.length === 1 ? "actividad" : "actividades"} · {pending.length} pendientes
-            {overdueCount > 0 && <> · <b className="text-amber-300">{overdueCount} vencidas</b></>}
+            <span className="first-letter:uppercase inline-block">{title}</span>, {rows.length} {rows.length === 1 ? "actividad" : "actividades"}, {pending.length} pendientes
+            {overdueCount > 0 && <>, <b className="text-amber-300">{overdueCount} vencidas</b></>}
           </p>
         </div>
         <nav aria-label={navNames[view]} className="flex gap-1 text-sm">

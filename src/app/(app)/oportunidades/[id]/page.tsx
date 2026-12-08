@@ -42,7 +42,7 @@ function Quick({ icon: Icon, label, children }: { icon: LucideIcon; label: strin
     <div className="flex min-w-0 items-start gap-2">
       <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
         {children}
       </div>
     </div>
@@ -126,7 +126,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
       <tbody>
         {itemList.map((it) => (
           <tr key={it.id} className="border-t border-border">
-            <td className="py-2 pr-4">{productName.get(it.product_id)}{it.description ? ` · ${it.description}` : ""}</td>
+            <td className="py-2 pr-4">{productName.get(it.product_id)}{it.description ? `, ${it.description}` : ""}</td>
             <td className="py-2 pr-4 tabular-nums">{Number(it.quantity).toLocaleString("es-MX")}</td>
             <td className="py-2 pr-4 tabular-nums">{formatMoney(it.unit_price, opp.currency_code)}</td>
             <td className="py-2 pr-4 tabular-nums">{Number(it.discount_pct)}%</td>
@@ -149,7 +149,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
     <Reveal label={`Agregar producto (${opp.currency_code})`} variant={itemList.length ? "outline" : "default"} open={tab === "productos" && !itemList.length}>
       {listPrices.length > 0 && (
         <p className="mb-3 text-xs text-muted-foreground">
-          Precios de lista: {listPrices.map((p) => `${productName.get(p.product_id)} – ${p.name}: ${formatMoney(p.unit_price, p.currency_code)}/${p.unit_name} (costo ${formatMoney(p.unit_cost, p.currency_code)})`).join(" · ")}
+          Precios de lista: {listPrices.map((p) => `${productName.get(p.product_id)} – ${p.name}: ${formatMoney(p.unit_price, p.currency_code)}/${p.unit_name} (costo ${formatMoney(p.unit_cost, p.currency_code)})`).join(", ")}
         </p>
       )}
       <ActionForm action={addItem.bind(null, id)} submitLabel="Agregar" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:items-end">
@@ -169,7 +169,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
 
       <header className="grid items-start gap-4 rounded-2xl bg-band p-6 text-white shadow-lg shadow-band/20 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="min-w-0">
-          <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-wide">
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="rounded-full bg-primary/20 px-2.5 py-1 text-primary">{opportunityStatuses[opp.status as keyof typeof opportunityStatuses]}</span>
             <span className="rounded-full bg-white/15 px-2.5 py-1">Probabilidad {opp.probability}%</span>
             {isOpen && !opp.next_activity_at && (
@@ -179,7 +179,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{opp.name}</h1>
           <p className="mt-1 text-sm opacity-80">
             {inst.data && <Link href={`/instituciones/${inst.data.id}`} className="underline">{inst.data.name}</Link>}
-            {supplier && ` · ${supplier.name}`}
+            {supplier && `, ${supplier.name}`}
           </p>
         </div>
         <dl className="grid w-full grid-cols-3 gap-4 rounded-xl border border-white/15 bg-white/10 px-5 py-4 text-right sm:w-auto">
@@ -207,7 +207,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
               <p className="truncate font-semibold">{`${primary.first_name} ${primary.last_name}`.trim()}</p>
               <p className="truncate text-xs">
                 {primary.email && <a href={`mailto:${primary.email}`} className="text-primary hover:underline">{primary.email}</a>}
-                {primary.email && primary.phone && " · "}
+                {primary.email && primary.phone && ", "}
                 {primary.phone && <a href={`tel:${primary.phone.replace(/[^\d+]/g, "")}`} className="hover:underline">{primary.phone}</a>}
               </p>
             </>
@@ -265,7 +265,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
                 <ul className="divide-y divide-border text-sm">
                   {itemList.slice(0, 4).map((it) => (
                     <li key={it.id} className="flex justify-between gap-3 py-2 first:pt-0">
-                      <span className="min-w-0 truncate">{productName.get(it.product_id)}{it.description ? ` · ${it.description}` : ""} <span className="text-muted-foreground">× {Number(it.quantity).toLocaleString("es-MX")}</span></span>
+                      <span className="min-w-0 truncate">{productName.get(it.product_id)}{it.description ? `, ${it.description}` : ""} <span className="text-muted-foreground">× {Number(it.quantity).toLocaleString("es-MX")}</span></span>
                       <span className="shrink-0 font-semibold tabular-nums">{formatMoney(it.line_total, opp.currency_code)}</span>
                     </li>
                   ))}
@@ -328,7 +328,7 @@ export default async function OpportunityPage({ params, searchParams }: PageProp
             {(history.data ?? []).map((h) => (
               <li key={h.id}>
                 <span className="font-medium">{h.from_stage_id ? `${stageName.get(h.from_stage_id)} → ` : "Creada en "}{stageName.get(h.to_stage_id)}</span>
-                <span className="text-muted-foreground"> · {dateTime(h.changed_at)}{h.changed_by ? ` · ${personName.get(h.changed_by) ?? ""}` : ""}</span>
+                <span className="text-muted-foreground">, {dateTime(h.changed_at)}{h.changed_by ? `, ${personName.get(h.changed_by) ?? ""}` : ""}</span>
               </li>
             ))}
           </ol>

@@ -19,7 +19,7 @@ import { categoryTone, fillTemplate, templateCategories, templateVariables, type
 type Template = { id: string; category: TemplateCategory; title: string; subject: string; body: string; created_by: string | null };
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const categoryOptions = Object.entries(templateCategories).map(([value, label]) => ({ value, label }));
-const variableHint = `Variables: ${Object.keys(templateVariables).map((v) => `{{${v}}}`).join(" · ")}`;
+const variableHint = `Variables: ${Object.keys(templateVariables).map((v) => `{{${v}}}`).join(", ")}`;
 
 function TemplateFields({ t }: { t?: Template }) {
   return (
@@ -103,7 +103,7 @@ function TemplateList({ templates, q, category, canEdit, newForm }: {
           <span className="font-medium">Buscar</span>
           <span className="relative">
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="q" defaultValue={q} placeholder="Título, asunto o categoría · Enter para buscar"
+            <input name="q" defaultValue={q} placeholder="Título, asunto o categoría (Enter para buscar)"
               className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm shadow-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30" />
           </span>
         </label>
@@ -281,7 +281,7 @@ async function History({ q, onlyCrm, templates }: { q: string; onlyCrm: boolean;
           <span className="font-medium">Buscar</span>
           <span className="relative">
             <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input name="q" defaultValue={q} placeholder="Asunto o remitente · Enter para buscar"
+            <input name="q" defaultValue={q} placeholder="Asunto o remitente (Enter para buscar)"
               className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm shadow-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30" />
           </span>
         </label>

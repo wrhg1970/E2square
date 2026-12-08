@@ -64,7 +64,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/metas">) {
     g.office_id && `Oficina: ${name(g.office_id)}`, g.product_id && `Proveedor: ${name(g.product_id)}`,
     g.company_id && `Empresa: ${name(g.company_id)}`, g.business_unit_id && `Unidad: ${name(g.business_unit_id)}`,
     parentOf.has(g.id) && `Reparto de: ${goalName.get(parentOf.get(g.id)!) ?? "meta general"}`,
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean).join(", ");
   const people = (profiles.data ?? []).map((p) => ({ value: p.id, label: p.full_name || p.email }));
   const opt = (list: { id: string; name?: string; full_name?: string | null; email?: string }[] | null) => [
     { value: "", label: "Todos" },
@@ -85,9 +85,9 @@ export default async function GoalsPage({ searchParams }: PageProps<"/metas">) {
         <Field label="Hasta (solo con fechas a mano)" name="period_end" type="date" />
       </FormBlock>
       <FormBlock title="A quién aplica (vacío = todos)">
-        <ComboField label="Vendedor" name="owner_id" options={people} placeholder="Todos · escribe un nombre" />
+        <ComboField label="Vendedor" name="owner_id" options={people} placeholder="Todos, escribe un nombre" />
         <SelectField label="Equipo (en lugar de vendedor)" name="team_id" options={[{ value: "", label: "Ninguno" }, ...(teams.data ?? []).map((t) => ({ value: t.id, label: t.name }))]} />
-        <ComboField label="Proveedor" name="product_id" options={(products.data ?? []).map((p) => ({ value: p.id, label: p.name }))} placeholder="Todos · escribe un proveedor" />
+        <ComboField label="Proveedor" name="product_id" options={(products.data ?? []).map((p) => ({ value: p.id, label: p.name }))} placeholder="Todos, escribe un proveedor" />
         <SelectField label="Oficina" name="office_id" options={opt(offices.data)} />
         <SelectField label="Empresa" name="company_id" options={opt(companyList)} />
         <SelectField label="Unidad de negocio" name="business_unit_id" options={opt(units.data)} />
@@ -148,7 +148,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/metas">) {
                         <summary className={`${ROW} cursor-pointer list-none text-sm hover:bg-[#f8fafc] [&::-webkit-details-marker]:hidden`}>
                           <span className="min-w-0">
                             <span className="block font-semibold">{g.name}</span>
-                            <span className="block truncate text-xs text-muted-foreground">{goalMetrics[g.metric]} · {scope(g)}</span>
+                            <span className="block truncate text-xs text-muted-foreground">{goalMetrics[g.metric]}, {scope(g)}</span>
                           </span>
                           <span className="text-xs md:text-sm">{formatDay(g.period_start)} – {formatDay(g.period_end)}</span>
                           <span className="space-y-1">
@@ -156,7 +156,7 @@ export default async function GoalsPage({ searchParams }: PageProps<"/metas">) {
                               <span className={`block h-2 rounded-full ${pct >= 100 ? "bg-teal-600" : "bg-primary"}`} style={{ width: `${Math.min(pct, 100)}%` }} />
                             </span>
                             <span className="block text-xs tabular-nums text-muted-foreground">
-                              <b className="text-foreground">{pct}%</b> · {formatGoalValue(g.actual, g.currency_code)} de {formatGoalValue(g.target, g.currency_code)}
+                              <b className="text-foreground">{pct}%</b>, {formatGoalValue(g.actual, g.currency_code)} de {formatGoalValue(g.target, g.currency_code)}
                             </span>
                           </span>
                           <span>

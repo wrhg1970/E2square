@@ -51,7 +51,7 @@ export function LeadsView(p: ViewProps & { now?: Date }) {
                   <td className="px-3 py-2.5">
                     <Link href={hrefFor({ estatus, q, id: l.id })} scroll={false} className="block min-w-0">
                       <span className="block font-semibold">{l.full_name}</span>
-                      <span className="block truncate text-xs text-muted-foreground">{[l.email, l.phone].filter(Boolean).join(" · ")}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{[l.email, l.phone].filter(Boolean).join(", ")}</span>
                     </Link>
                   </td>
                   <td className="hidden px-3 py-2.5 md:table-cell">{place(l) || "—"}</td>
@@ -67,7 +67,7 @@ export function LeadsView(p: ViewProps & { now?: Date }) {
             <div className="flex items-start gap-3">
               <Avatar name={cur.full_name} />
               <div className="min-w-0 flex-1">
-                <h2 className="font-bold leading-tight">{cur.full_name}</h2>
+                <h2 className="font-semibold leading-tight">{cur.full_name}</h2>
                 <p className="text-xs text-muted-foreground">{profile(cur) || "—"}</p>
               </div>
               <Link href={hrefFor({ estatus, q })} scroll={false} aria-label="Cerrar ficha" className={buttonVariants({ variant: "ghost", size: "icon" }) + " size-8"}><X aria-hidden className="size-4" /></Link>
@@ -77,11 +77,11 @@ export function LeadsView(p: ViewProps & { now?: Date }) {
               <dt className="text-muted-foreground">Correo</dt><dd className="break-all">{cur.email ?? "—"}</dd>
               <dt className="text-muted-foreground">Teléfono</dt><dd>{cur.phone ?? "—"}</dd>
               <dt className="text-muted-foreground">Lugar</dt><dd>{[place(cur), cur.country].filter(Boolean).join(", ") || "—"}</dd>
-              <dt className="text-muted-foreground">Edad y grado</dt><dd>{[cur.age_range, cur.grade].filter(Boolean).join(" · ") || "—"}</dd>
+              <dt className="text-muted-foreground">Edad y grado</dt><dd>{[cur.age_range, cur.grade].filter(Boolean).join(", ") || "—"}</dd>
               <dt className="text-muted-foreground">Producto</dt><dd>{(cur.product_id && productName.get(cur.product_id)) ?? "—"}</dd>
               <dt className="text-muted-foreground">Recibido</dt><dd>{cur.received_at ? receivedAgo(cur.received_at, now) : "—"}</dd>
             </dl>
-            <div><p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">Estatus</p><StatusButtons key={cur.id} action={setLeadStatus.bind(null, cur.id)} current={cur.status as LeadStatus} /></div>
+            <div><p className="mb-1.5 text-xs font-semibold text-muted-foreground">Estatus</p><StatusButtons key={cur.id} action={setLeadStatus.bind(null, cur.id)} current={cur.status as LeadStatus} /></div>
             <ActionForm key={cur.id} action={updateLeadNotes.bind(null, cur.id)} submitLabel="Guardar notas" submitVariant="outline">
               <TextareaField label="Notas de seguimiento" name="notes" rows={3} maxLength={4000} defaultValue={cur.notes ?? ""} placeholder="Qué platicaron y qué sigue" />
             </ActionForm>

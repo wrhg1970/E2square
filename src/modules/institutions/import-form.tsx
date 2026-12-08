@@ -72,9 +72,9 @@ export function ImportForm({ action: importAction, noun, children }: { action: (
 
       {result && (
         <section role="status" aria-labelledby="resultado" className={`${card} space-y-4 text-sm`}>
-          <h2 id="resultado" className="font-semibold">{result.mode === "commit" ? "Importación terminada" : "Resultado de la revisión"} · <span className="font-normal text-muted-foreground">{result.fileName}</span></h2>
+          <h2 id="resultado" className="font-semibold">{result.mode === "commit" ? "Importación terminada" : "Resultado de la revisión"}, <span className="font-normal text-muted-foreground">{result.fileName}</span></h2>
           <p className="sr-only">
-            {result.fileName}: {result.total} filas · {result.ready.length} listas · {result.duplicates.length} posibles duplicados · {withErrors} con errores
+            {result.fileName}: {result.total} filas, {result.ready.length} listas, {result.duplicates.length} posibles duplicados, {withErrors} con errores
           </p>
           <dl aria-hidden className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[

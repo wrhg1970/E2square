@@ -33,7 +33,7 @@ function Card({ title, icon: Icon, aside, children, className, id }: { title: st
   return (
     <section id={id} className={`scroll-mt-6 space-y-3 ${card} ${className ?? ""}`}>
       <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-        <h2 className="flex items-center gap-2 font-semibold">{Icon && <Icon className="size-4 text-primary" aria-hidden />}{title}</h2>
+        <h2 className="flex items-center gap-2 font-semibold">{Icon && <Icon className="size-4 text-muted-foreground" aria-hidden />}{title}</h2>
         {aside}
       </div>
       {children}
@@ -53,7 +53,7 @@ function Quick({ icon: Icon, label, children }: { icon: LucideIcon; label: strin
     <div className="flex min-w-0 items-start gap-2">
       <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
         {children}
       </div>
     </div>
@@ -65,7 +65,7 @@ function Fact({ label, wide, children }: { label: string; wide?: boolean; childr
   const empty = children === null || children === undefined || children === "" || children === false;
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd className={`mt-0.5 break-words ${empty ? "text-muted-foreground/70" : ""}`}>{empty ? "Sin registrar" : children}</dd>
     </div>
   );
@@ -79,7 +79,7 @@ function Facts({ items }: { items: [string, ReactNode][] }) {
     <dl className="grid gap-3 text-sm sm:grid-cols-2">
       {shown.map(([k, v]) => (
         <div key={k}>
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt>
+          <dt className="text-xs text-muted-foreground">{k}</dt>
           <dd className="break-words">{v}</dd>
         </div>
       ))}
@@ -178,7 +178,7 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
             <Building2 className="size-7 text-primary" aria-hidden />
           </span>
           <div className="min-w-0">
-            <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-wide">
+            <div className="flex flex-wrap gap-2 text-xs font-semibold">
               <span className="rounded-full bg-white/15 px-2.5 py-1">{institutionTypes[inst.institution_type as keyof typeof institutionTypes]}</span>
               <span className="rounded-full bg-primary/20 px-2.5 py-1 text-primary">{institutionStatuses[inst.status as keyof typeof institutionStatuses]}</span>
               {inst.potential && (
@@ -201,8 +201,8 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
           </div>
         </div>
         {openOpps.length > 0 && (
-          <div className="rounded-xl border border-white/15 bg-white/10 px-5 py-4 text-right">
-            <p className="text-xs font-semibold uppercase tracking-wide opacity-70">Pipeline abierto ({openOpps.length})</p>
+          <div className="text-right">
+            <p className="text-xs font-semibold opacity-70">Pipeline abierto ({openOpps.length})</p>
             <p className="text-2xl font-semibold text-primary tabular-nums">{totalsByCurrency(openOpps, (o) => o.currency_code, (o) => Number(o.amount))}</p>
             <p className="text-xs opacity-70">Ponderado {totalsByCurrency(openOpps, (o) => o.currency_code, (o) => (Number(o.amount) * o.probability) / 100)}</p>
           </div>
@@ -216,7 +216,7 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
               <p className="truncate font-semibold">{`${primary.first_name} ${primary.last_name}`.trim()}</p>
               <p className="truncate text-xs">
                 {primary.email && <a href={`mailto:${primary.email}`} className="text-primary hover:underline">{primary.email}</a>}
-                {primary.email && primary.phone && " · "}
+                {primary.email && primary.phone && ", "}
                 {primary.phone && <a href={`tel:${digits(primary.phone)}`} className="hover:underline">{primary.phone}</a>}
               </p>
             </>
@@ -228,7 +228,7 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
           {inst.address ? (
             <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noopener noreferrer" className="block truncate hover:underline">{inst.address}</a>
           ) : <p className="text-muted-foreground/70">Sin registrar</p>}
-          <p className="truncate text-xs text-muted-foreground">{[place, inst.phone].filter(Boolean).join(" · ") || "—"}</p>
+          <p className="truncate text-xs text-muted-foreground">{[place, inst.phone].filter(Boolean).join(", ") || "—"}</p>
         </Quick>
         <Quick icon={User} label="Responsable">
           <p className="truncate">{owner ?? "Sin responsable"}</p>
@@ -290,7 +290,7 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
                     <li key={o.id} className="flex items-center justify-between gap-3 py-2 first:pt-0">
                       <span className="min-w-0">
                         <Link href={`/oportunidades/${o.id}`} className="block truncate font-medium hover:underline">{o.name}</Link>
-                        <span className="block truncate text-xs text-muted-foreground">{oppProduct.get(o.pipeline_id)} · {oppStage.get(o.stage_id)}{o.status !== "open" ? ` (${opportunityStatuses[o.status as keyof typeof opportunityStatuses]})` : ""}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{oppProduct.get(o.pipeline_id)}, {oppStage.get(o.stage_id)}{o.status !== "open" ? ` (${opportunityStatuses[o.status as keyof typeof opportunityStatuses]})` : ""}</span>
                       </span>
                       <span className="shrink-0 text-right"><span className="block font-semibold tabular-nums">{formatMoney(o.amount, o.currency_code)}</span><span className="text-xs text-muted-foreground">{o.probability}%</span></span>
                     </li>
@@ -361,9 +361,9 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
                   <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span>
                       <Link href={`/oportunidades/${o.id}`} className="font-medium hover:underline">{o.name}</Link>
-                      <span className="text-muted-foreground"> · {oppProduct.get(o.pipeline_id)} · {oppStage.get(o.stage_id)}{o.status !== "open" ? ` (${opportunityStatuses[o.status as keyof typeof opportunityStatuses]})` : ""}</span>
+                      <span className="text-muted-foreground">, {oppProduct.get(o.pipeline_id)}, {oppStage.get(o.stage_id)}{o.status !== "open" ? ` (${opportunityStatuses[o.status as keyof typeof opportunityStatuses]})` : ""}</span>
                     </span>
-                    <span>{formatMoney(o.amount, o.currency_code)} · {o.probability}%{o.expected_close_date ? ` · ${formatDay(o.expected_close_date)}` : ""}</span>
+                    <span>{formatMoney(o.amount, o.currency_code)}, {o.probability}%{o.expected_close_date ? `, ${formatDay(o.expected_close_date)}` : ""}</span>
                   </li>
                 ))}
               </ul>
@@ -403,7 +403,7 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
                         <span className="rounded border border-border px-1.5 py-0.5 text-xs">{decisionRoles[p.decision_role as keyof typeof decisionRoles]}</span>
                       )}
                     </p>
-                    {(p.job_title || p.department) && <p className="text-muted-foreground">{[p.job_title, p.department].filter(Boolean).join(" · ")}</p>}
+                    {(p.job_title || p.department) && <p className="text-muted-foreground">{[p.job_title, p.department].filter(Boolean).join(", ")}</p>}
                     <p className="flex flex-wrap gap-x-3">
                       {p.contact?.email && <a href={`mailto:${p.contact.email}`} className="underline">{p.contact.email}</a>}
                       {p.contact?.phone && <a href={`tel:${digits(p.contact.phone)}`} className="underline">{p.contact.phone}</a>}
@@ -458,10 +458,10 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
                   <li key={m.id} className="space-y-0.5 py-2 first:pt-0">
                     <p className="font-medium">
                       {m.channel === "whatsapp"
-                        ? m.direction === "outbound" ? `WhatsApp enviado a ${m.to_phone} · ${waStatus[m.status ?? ""] ?? ""}` : "WhatsApp recibido"
+                        ? m.direction === "outbound" ? `WhatsApp enviado a ${m.to_phone}, ${waStatus[m.status ?? ""] ?? ""}` : "WhatsApp recibido"
                         : `${m.direction === "outbound" ? "Enviado" : "Recibido"}: ${m.subject || "(sin asunto)"}`}
                     </p>
-                    <p className="text-muted-foreground">{formatDateTime(m.sent_at, tz)} · {m.direction === "outbound" && m.channel === "whatsapp" ? "Desde el CRM" : m.from_email ?? m.from_phone}</p>
+                    <p className="text-muted-foreground">{formatDateTime(m.sent_at, tz)}, {m.direction === "outbound" && m.channel === "whatsapp" ? "Desde el CRM" : m.from_email ?? m.from_phone}</p>
                     {m.error && <p className="text-red-700">{m.error}</p>}
                     {m.snippet && <p className="line-clamp-2 text-muted-foreground">{m.snippet}</p>}
                   </li>
@@ -477,9 +477,9 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
                 <ActionForm action={sendWhatsapp.bind(null, id)} submitLabel="Enviar" className="mt-3 grid gap-3">
                   <SelectField label="Contacto" name="contact_id" required
                     options={people.filter((p) => p.contact?.phone && p.contact.consent_status !== "revoked")
-                      .map((p) => ({ value: p.contact!.id, label: `${p.contact!.first_name} ${p.contact!.last_name} · ${p.contact!.phone}`.trim() }))} />
+                      .map((p) => ({ value: p.contact!.id, label: `${p.contact!.first_name} ${p.contact!.last_name}, ${p.contact!.phone}`.trim() }))} />
                   <SelectField label="Plantilla" name="template_id"
-                    options={[{ value: "", label: "Mensaje libre (ventana de 24 h)" }, ...(waTemplates ?? []).map((t) => ({ value: t.id, label: `${t.name} · ${t.body_preview.slice(0, 60)}` }))]} />
+                    options={[{ value: "", label: "Mensaje libre (ventana de 24 h)" }, ...(waTemplates ?? []).map((t) => ({ value: t.id, label: `${t.name}, ${t.body_preview.slice(0, 60)}` }))]} />
                   <TextareaField label="Mensaje libre" name="text" maxLength={4096} placeholder="Solo si no elegiste plantilla" />
                 </ActionForm>
               </details>
@@ -502,7 +502,7 @@ export default async function InstitutionPage({ params, searchParams }: PageProp
             ) : (
               <ul className="space-y-1 text-sm">
                 {(branches.data ?? []).map((b) => (
-                  <li key={b.id}>{b.name}{b.city ? `, ${b.city}` : ""}{b.address ? ` · ${b.address}` : ""}</li>
+                  <li key={b.id}>{b.name}{b.city ? `, ${b.city}` : ""}{b.address ? `, ${b.address}` : ""}</li>
                 ))}
                 {(members.data ?? []).map((m) => (
                   <li key={m.id}>

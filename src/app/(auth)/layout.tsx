@@ -4,7 +4,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <main className="on-band flex flex-1 items-center justify-center bg-band p-6">
       <div className="w-full max-w-sm space-y-6">
-        <p className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
+        <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
           <BrandMark />
           E2Square
         </p>

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Plus } from "lucide-react";
 import { buttonVariants } from "./button";
 
 // Formulario de alta cerrado detrás de un botón; al abrirse ocupa todo el ancho.
@@ -6,7 +7,7 @@ export function Reveal({ label, title, children, open, variant = "default" }: { 
   return (
     <details className="group w-full" open={open}>
       <summary className={`${buttonVariants({ variant })} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-        <span className="group-open:hidden">+ {label}</span>
+        <span className="inline-flex items-center gap-2 group-open:hidden"><Plus aria-hidden className="size-4" />{label}</span>
         <span className="hidden group-open:inline">Cerrar</span>
       </summary>
       <div className="mt-3 rounded-xl border border-border bg-background p-5 shadow-sm">
@@ -22,7 +23,7 @@ export function FormBlock({ title, children, cols = 3 }: { title: string; childr
   const grid = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[cols];
   return (
     <fieldset className="min-w-0 space-y-3">
-      <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">{title}</legend>
+      <legend className="mb-2 text-xs font-semibold text-muted-foreground">{title}</legend>
       <div className={`grid gap-3 ${grid} sm:items-end`}>{children}</div>
     </fieldset>
   );
