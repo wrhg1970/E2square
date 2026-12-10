@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatMoney, initials, totalsByCurrency } from "@/modules/opportunities/labels";
 import { StageForm } from "@/modules/opportunities/stage-form";
@@ -13,8 +14,8 @@ type Stage = { id: string; name: string; sort_order: number; sla_days: number | 
 
 const daysSince = (iso: string) => Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
 const money = (rows: Opp[]) => totalsByCurrency(rows, (o) => o.currency_code, (o) => Number(o.amount));
-const stageColor = (s: Stage, i: number) =>
-  s.is_won ? "#14b8a6" : s.is_lost ? "#ef4444" : ["#94a3b8", "#60a5fa", "#a78bfa", "#f59e0b", "#f472b6", "#34d399"][i % 6];
+// Solo ganada y perdida llevan color; las etapas abiertas comparten un tono.
+const stageColor = (s: Stage) => (s.is_won ? "#14b8a6" : s.is_lost ? "#ef4444" : "var(--muted-foreground)");
 const segOn = "bg-band font-semibold text-white";
 const segOff = "text-muted-foreground hover:text-foreground";
 const ROW = "grid gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[minmax(0,1.6fr)_3rem_8rem_9rem_6rem_9rem_6rem] md:items-center";
@@ -73,7 +74,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
     const p = o.owner_id ? ownerById.get(o.owner_id) : undefined;
     const label = p?.full_name || p?.email || "Sin agente";
     return (
-      <span title={label} aria-label={`Agente: ${label}`} className="inline-grid size-7 place-items-center rounded-full bg-primary/15 text-[10px] font-extrabold text-teal-800">
+      <span title={label} aria-label={`Agente: ${label}`} className="inline-grid size-7 place-items-center rounded-full bg-primary/15 text-[10px] font-semibold text-teal-800">
         {p ? initials(p.full_name, p.email) : "—"}
       </span>
     );
@@ -96,13 +97,13 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
         <p className="text-xs md:text-sm"><span className="text-muted-foreground md:hidden">Cierre </span>{o.expected_close_date ? formatDay(o.expected_close_date) : "—"}</p>
         <p>
           {o.status !== "open" ? null : isLate(o, s) ? (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{days} días · atrasada</span>
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Atrasada {days} días</span>
           ) : (
             <span className="text-xs text-muted-foreground">{days} {days === 1 ? "día" : "días"} en la etapa</span>
           )}
         </p>
         <details className="relative md:justify-self-end">
-          <summary className={`${buttonVariants({ variant: "outline", size: "sm" })} cursor-pointer list-none`}>Mover ▸</summary>
+          <summary className={`${buttonVariants({ variant: "outline", size: "sm" })} cursor-pointer list-none`}>Mover</summary>
           <div className="absolute right-0 z-10 mt-1 w-56 rounded-lg border border-border bg-background p-3 shadow-lg">
             <StageForm opportunityId={o.id} stageId={o.stage_id} stages={stages} compact />
           </div>
@@ -119,11 +120,11 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Oportunidades</h1>
-            <p className="text-sm text-muted-foreground">{product.name} · {empty ? "todavía no hay oportunidades" : `${open.length} abiertas`}</p>
+            <p className="text-sm text-muted-foreground">{product.name}, {empty ? "todavía no hay oportunidades" : `${open.length} abiertas`}</p>
           </div>
           <div className="flex gap-2">
             {canImport && <Link href="/oportunidades/importar" className={buttonVariants({ variant: "outline" })}>Importar Excel</Link>}
-            <Link href="/oportunidades/nueva" className={buttonVariants()}>+ Nueva oportunidad</Link>
+            <Link href="/oportunidades/nueva" className={buttonVariants()}><Plus aria-hidden className="size-4" />Nueva oportunidad</Link>
           </div>
         </div>
         <ol aria-label="Resumen del embudo" className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none">
@@ -131,9 +132,9 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
             const cards = inStage(s);
             return (
               <li key={s.id}>
-                <a href={view === "lista" ? `#etapa-${s.id}` : undefined} className={`block rounded-lg border border-border border-t-[3px] p-3 ${s.is_won || s.is_lost ? "" : "bg-background"} ${i === openStages.length ? "lg:ml-3" : ""}`} style={{ borderTopColor: stageColor(s, i) }}>
+                <a href={view === "lista" ? `#etapa-${s.id}` : undefined} className={`block rounded-lg border border-border border-t-[3px] p-3 ${s.is_won || s.is_lost ? "" : "bg-background"} ${i === openStages.length ? "lg:ml-3" : ""}`} style={{ borderTopColor: stageColor(s) }}>
                   <p className="text-xs font-semibold text-muted-foreground">{s.name}</p>
-                  <p className="text-xl font-extrabold">{cards.length}</p>
+                  <p className="text-xl font-semibold">{cards.length}</p>
                   <p className="truncate text-xs text-muted-foreground">{money(cards)}</p>
                 </a>
               </li>
@@ -173,7 +174,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
 
       {empty && !error ? (
         <div className="rounded-xl border border-border bg-background px-6 py-10 text-center shadow-sm">
-          <p className="text-lg font-bold">{mine ? "No tienes oportunidades" : "Todavía no hay oportunidades"} de {product.name}</p>
+          <p className="text-lg font-semibold">{mine ? "No tienes oportunidades" : "Todavía no hay oportunidades"} de {product.name}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Registra la primera o sube tu Excel de seguimiento con «Importar Excel». Cada oportunidad aparecerá en su etapa y podrás moverla cuando avance.</p>
           <div className="mt-4 flex justify-center">
             <Link href="/oportunidades/nueva" className={buttonVariants()}>Registrar la primera</Link>
@@ -183,10 +184,10 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
         <p className="text-sm text-muted-foreground">Ninguna oportunidad coincide con «{search}». <Link href={without("q")} className="underline">Quitar búsqueda</Link></p>
       ) : view === "tablero" ? (
         <div className="flex gap-3 overflow-x-auto pb-4">
-          {stages.map((s, i) => {
+          {stages.map((s) => {
             const cards = inStage(s);
             return (
-              <section key={s.id} aria-label={s.name} className="min-w-56 flex-1 space-y-2 rounded-xl border-t-[3px] bg-muted p-3" style={{ borderTopColor: stageColor(s, i) }}>
+              <section key={s.id} aria-label={s.name} className="min-w-56 flex-1 space-y-2 rounded-xl border-t-[3px] bg-muted p-3" style={{ borderTopColor: stageColor(s) }}>
                 <header className="text-sm">
                   <p className="font-semibold">{s.name} <span className="font-normal text-muted-foreground">({cards.length})</span></p>
                   <p className="text-xs text-muted-foreground">{money(cards)}</p>
@@ -196,7 +197,7 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
                     <Link href={`/oportunidades/${o.id}`} className="font-semibold hover:underline">{instName.get(o.institution_id) ?? o.name}</Link>
                     <p className="text-xs text-muted-foreground">{o.name}</p>
                     <div className="flex items-center justify-between"><b>{formatMoney(o.amount, o.currency_code)}</b>{ownerBadge(o)}</div>
-                    <p className="text-xs text-muted-foreground">{o.probability}% · Cierre {o.expected_close_date ? formatDay(o.expected_close_date) : "—"}</p>
+                    <p className="text-xs text-muted-foreground">{o.probability}%, Cierre {o.expected_close_date ? formatDay(o.expected_close_date) : "—"}</p>
                     {isLate(o, s) && <p className="text-xs font-medium text-amber-700">Lleva {daysSince(o.stage_entered_at)} días en esta etapa (SLA {s.sla_days})</p>}
                     <details>
                       <summary className="cursor-pointer text-xs text-muted-foreground">Mover</summary>
@@ -211,18 +212,17 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
       ) : (
         <div className="rounded-xl border border-border bg-background shadow-sm">
           <div className={`${ROW} hidden rounded-t-xl bg-[#f6f8fb] text-xs font-semibold text-muted-foreground md:grid`} aria-hidden>
-            <span>Institución · oportunidad</span><span>Agente</span><span className="text-right">Monto</span><span>Probabilidad</span><span>Cierre</span><span>En la etapa</span><span />
+            <span>Institución y oportunidad</span><span>Agente</span><span className="text-right">Monto</span><span>Probabilidad</span><span>Cierre</span><span>En la etapa</span><span />
           </div>
           {/* Las etapas más cercanas al cierre van primero. */}
           {[...openStages].reverse().map((s) => {
             const items = inStage(s);
-            const i = stages.indexOf(s);
             return (
               <details key={s.id} id={`etapa-${s.id}`} open={items.length > 0} className="scroll-mt-4 border-t border-border first-of-type:border-t-0">
                 <summary className="flex cursor-pointer items-center gap-2 bg-[#fbfcfe] px-4 py-2.5 text-sm">
-                  <span className="size-2 rounded-full" style={{ background: stageColor(s, i) }} />
+                  <span className="size-2 rounded-full" style={{ background: stageColor(s) }} />
                   <b>{s.name}</b>
-                  <span className="text-xs text-muted-foreground">{items.length} · {money(items)}</span>
+                  <span className="text-xs text-muted-foreground">{items.length}, {money(items)}</span>
                 </summary>
                 {items.length ? <ul>{items.map((o) => oppRow(o, s))}</ul> : <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">Sin oportunidades en esta etapa.</p>}
               </details>
@@ -233,9 +233,9 @@ export default async function OpportunitiesPage({ searchParams }: PageProps<"/op
             return (
               <details key={s.id} id={`etapa-${s.id}`} className="scroll-mt-4 border-t border-border">
                 <summary className="flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm">
-                  <span className="size-2 rounded-full" style={{ background: stageColor(s, stages.indexOf(s)) }} />
+                  <span className="size-2 rounded-full" style={{ background: stageColor(s) }} />
                   <b>{s.name}</b>
-                  <span className="text-xs text-muted-foreground">{items.length} · {money(items)}</span>
+                  <span className="text-xs text-muted-foreground">{items.length}, {money(items)}</span>
                 </summary>
                 {items.length ? <ul>{items.map((o) => oppRow(o, s))}</ul> : <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground">Ninguna todavía.</p>}
               </details>

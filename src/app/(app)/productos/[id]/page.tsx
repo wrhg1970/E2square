@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Building2, Globe, Mail, MapPin, Phone, Star } from "lucide-react";
+import { Building2, Globe, Mail, MapPin, Phone, Plus, Star } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -146,7 +146,7 @@ function Line({ icon: Icon, label, children }: { icon: LucideIcon; label: string
     <li className="flex gap-2.5">
       <Icon className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
       <div className="min-w-0">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         {empty ? <p className="text-muted-foreground/70">Sin registrar</p> : <div className="break-words">{children}</div>}
       </div>
     </li>
@@ -171,7 +171,7 @@ function ContactFields({ contact }: { contact?: Contact }) {
 function Kpi({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="rounded-lg bg-muted/50 p-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
@@ -245,15 +245,15 @@ export default async function ProductPage({ params }: PageProps<"/productos/[id]
             </nav>
             <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
             <p className="text-sm opacity-80">
-              {isSupplier ? "Proveedor" : "Producto"} · {product.code} · {revenueModels[product.revenue_model as keyof typeof revenueModels]} · {product.default_currency}
-              {!product.active && " · Inactivo"}
-              {isSupplier && product.website && <> · <a href={href(product.website)} target="_blank" rel="noopener noreferrer" className="underline">{product.website.replace(/^https?:\/\//i, "")}</a></>}
+              {isSupplier ? "Proveedor" : "Producto"}, {product.code}, {revenueModels[product.revenue_model as keyof typeof revenueModels]}, {product.default_currency}
+              {!product.active && ", Inactivo"}
+              {isSupplier && product.website && <>, <a href={href(product.website)} target="_blank" rel="noopener noreferrer" className="underline">{product.website.replace(/^https?:\/\//i, "")}</a></>}
             </p>
           </div>
         </div>
         {isSupplier && (
           <div className="rounded-lg bg-white/10 p-4 text-right">
-            <p className="text-xs uppercase tracking-wide opacity-70">Vendido en {year}</p>
+            <p className="text-xs opacity-70">Vendido en {year}</p>
             <p className="text-2xl font-semibold tabular-nums">{money(sales.wonYear)}</p>
             <p className="text-xs opacity-70">Pipeline abierto {money(sales.open)}</p>
           </div>
@@ -358,7 +358,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[id]
             )}
             {canManage && (
               <details className="group">
-                <summary className={`${addSummary} group-open:hidden`}>+ Agregar contacto</summary>
+                <summary className={`${addSummary} group-open:hidden`}><Plus aria-hidden className="size-4" />Agregar contacto</summary>
                 <div className="rounded-lg bg-muted/50 p-4">
                   <h3 className="mb-3 text-sm font-semibold">Nuevo contacto</h3>
                   <ActionForm action={addSupplierContact.bind(null, id)} submitLabel="Agregar contacto" className="grid gap-3">
@@ -397,7 +397,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[id]
                         <span className="min-w-0">
                           <Link href={`/oportunidades/${o.id}`} className="font-medium hover:underline">{o.name}</Link>
                           <span className="block truncate text-xs text-muted-foreground">
-                            {(o.institutions as unknown as { name: string } | null)?.name ?? "Institución"} · {formatDay(o.closed_at ?? o.updated_at)}
+                            {(o.institutions as unknown as { name: string } | null)?.name ?? "Institución"}, {formatDay(o.closed_at ?? o.updated_at)}
                           </span>
                         </span>
                         <span className="shrink-0 tabular-nums">{formatMoney(o.amount, o.currency_code)}</span>
@@ -431,7 +431,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[id]
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <Link href={`/productos/${p.id}`} className="font-medium hover:underline">{p.name}</Link>
-                        <span className="ml-2 text-xs text-muted-foreground">{p.code}{p.category ? ` · ${p.category}` : ""}</span>
+                        <span className="ml-2 text-xs text-muted-foreground">{p.code}{p.category ? `, ${p.category}` : ""}</span>
                         {!p.active && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs">Inactivo</span>}
                       </div>
                       <span className="text-sm tabular-nums text-muted-foreground">{fromPrice(p.id)}</span>
@@ -450,7 +450,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[id]
             )}
             {canManage && (
               <details className="group" open={!products.length}>
-                <summary className={`${addSummary} group-open:hidden`}>+ Agregar producto</summary>
+                <summary className={`${addSummary} group-open:hidden`}><Plus aria-hidden className="size-4" />Agregar producto</summary>
                 <div className="rounded-lg bg-muted/50 p-4">
                   <h3 className="mb-3 text-sm font-semibold">Nuevo producto</h3>
                   <ActionForm action={createProduct} submitLabel="Agregar producto" className="grid gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-3">
@@ -514,7 +514,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[id]
           )}
           {canManage && product.default_pipeline_id && (
             <details className="group">
-              <summary className={`${addSummary} group-open:hidden`}>+ Agregar etapa</summary>
+              <summary className={`${addSummary} group-open:hidden`}><Plus aria-hidden className="size-4" />Agregar etapa</summary>
               <div className="rounded-lg bg-muted/50 p-4">
                 <h3 className="mb-3 text-sm font-semibold">Nueva etapa</h3>
                 <ActionForm action={addStage.bind(null, product.default_pipeline_id, id)} submitLabel="Agregar etapa" className="grid gap-4 sm:grid-cols-3 sm:items-start">

@@ -1,4 +1,4 @@
-import { MapPin, Search, UserRound } from "lucide-react";
+import { MapPin, Plus, Search, UserRound } from "lucide-react";
 import Link from "next/link";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, SelectField } from "@/components/ui/field";
@@ -39,8 +39,8 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/produc
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Proveedores</h1>
           <p className="text-sm opacity-80">
-            {all.filter((s) => !s.supplier_id).length} proveedores · {all.filter((p) => p.supplier_id).length} productos
-            {" · "}Vendido en {year}: {totalsByCurrency(all.filter((s) => !s.supplier_id).flatMap((s) => salesOf(s).wonYear), (o) => o.currency_code, (o) => Number(o.amount))}
+            {all.filter((s) => !s.supplier_id).length} proveedores, {all.filter((p) => p.supplier_id).length} productos
+            {", "}Vendido en {year}: {totalsByCurrency(all.filter((s) => !s.supplier_id).flatMap((s) => salesOf(s).wonYear), (o) => o.currency_code, (o) => Number(o.amount))}
           </p>
         </div>
         <form role="search" className="relative w-full sm:w-72">
@@ -67,7 +67,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/produc
                 <div className="flex items-start gap-3">
                   <SupplierLogo id={s.id} name={s.name} logoPath={s.logo_path} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground">{s.code} · {revenueModels[s.revenue_model as keyof typeof revenueModels]}</p>
+                    <p className="text-xs font-medium text-muted-foreground">{s.code}, {revenueModels[s.revenue_model as keyof typeof revenueModels]}</p>
                     {/* El enlace cubre toda la tarjeta. */}
                     <Link href={`/productos/${s.id}`} className="text-lg font-semibold leading-tight after:absolute after:inset-0 after:rounded-xl hover:underline">{s.name}</Link>
                   </div>
@@ -76,22 +76,22 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/produc
 
                 <dl className="mt-4 grid grid-cols-3 divide-x divide-border rounded-lg bg-muted/50 py-2.5 text-center">
                   <div className="px-2">
-                    <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Vendido {year}</dt>
+                    <dt className="text-[11px] text-muted-foreground">Vendido {year}</dt>
                     <dd className="truncate font-semibold tabular-nums">{totalsByCurrency(sales.wonYear, (o) => o.currency_code, (o) => Number(o.amount))}</dd>
                   </div>
                   <div className="px-2">
-                    <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Pipeline</dt>
+                    <dt className="text-[11px] text-muted-foreground">Pipeline</dt>
                     <dd className="truncate font-semibold tabular-nums">{totalsByCurrency(sales.open, (o) => o.currency_code, (o) => Number(o.amount))}</dd>
                   </div>
                   <div className="px-2">
-                    <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Abiertas</dt>
+                    <dt className="text-[11px] text-muted-foreground">Abiertas</dt>
                     <dd className="font-semibold tabular-nums">{sales.open.length}</dd>
                   </div>
                 </dl>
 
                 <ul className="mt-3 space-y-1 text-sm text-muted-foreground">
                   <li className="flex items-center gap-2"><UserRound className="size-3.5 shrink-0 text-primary" aria-hidden />
-                    {contact ? <span className="truncate text-foreground">{contact.name}{contact.job_title ? <span className="text-muted-foreground"> · {contact.job_title}</span> : null}</span> : "Sin contacto principal"}
+                    {contact ? <span className="truncate text-foreground">{contact.name}{contact.job_title ? <span className="text-muted-foreground">, {contact.job_title}</span> : null}</span> : "Sin contacto principal"}
                   </li>
                   <li className="flex items-center gap-2"><MapPin className="size-3.5 shrink-0 text-primary" aria-hidden />
                     {place ? <span className="truncate text-foreground">{place}</span> : "Sin dirección"}
@@ -99,7 +99,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/produc
                 </ul>
 
                 <div className="mt-4 flex-1 border-t border-border pt-3">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium text-muted-foreground">
                     {products.length === 1 ? "1 producto" : `${products.length} productos`}
                   </p>
                   {products.length ? (
@@ -121,7 +121,7 @@ export default async function SuppliersPage({ searchParams }: PageProps<"/produc
 
       {canManage && (
         <details className="group rounded-xl border border-dashed border-border p-4 open:border-solid open:bg-background open:shadow-sm">
-          <summary className={`${buttonVariants({ variant: "outline", size: "sm" })} cursor-pointer list-none group-open:hidden [&::-webkit-details-marker]:hidden`}>+ Agregar proveedor</summary>
+          <summary className={`${buttonVariants({ variant: "outline", size: "sm" })} cursor-pointer list-none group-open:hidden [&::-webkit-details-marker]:hidden`}><Plus aria-hidden className="size-4" />Agregar proveedor</summary>
           <h2 className="hidden text-sm font-semibold group-open:block">Nuevo proveedor</h2>
           <ActionForm action={createProduct} submitLabel="Crear proveedor" className="mt-3 grid gap-3 sm:grid-cols-4 sm:items-end">
             <Field label="Clave" name="code" placeholder="ETS" required />

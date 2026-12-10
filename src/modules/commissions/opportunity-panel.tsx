@@ -28,7 +28,7 @@ export async function OpportunityCommissionPanel({ opp, meId, people }: {
         {opp.owner_id ? `${name.get(opp.owner_id) ?? "Responsable"}: ${100 - ceded}%` : "Sin responsable"}
         {(splits ?? []).map((s) => (
           <span key={s.id}>
-            {" · "}{name.get(s.profile_id) ?? "—"}: {Number(s.share_pct)}%
+            {", "}{name.get(s.profile_id) ?? "—"}: {Number(s.share_pct)}%
             {canSplit && (
               <form action={removeSplit.bind(null, opp.id, s.id)} className="inline">
                 {" "}<button type="submit" className="text-xs underline">Quitar</button>

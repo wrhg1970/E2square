@@ -35,7 +35,7 @@ export function CompleteForm({ id }: { id: string }) {
       <ActionForm action={completeActivity.bind(null, id)} submitLabel="Marcar como hecha" className="mt-3 grid gap-3 rounded-lg border border-border bg-muted/40 p-3">
         <Field label="¿Cómo te fue? (resultado)" name="outcome" placeholder="Pidió propuesta para enero" />
         <fieldset className="min-w-0">
-          <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">Siguiente paso · opcional</legend>
+          <legend className="mb-2 text-xs font-semibold text-muted-foreground">Siguiente paso (opcional)</legend>
           <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.2fr)] sm:items-end">
             <Field label="Qué sigue" name="next_subject" placeholder="Enviar propuesta" />
             <SelectField label="Tipo" name="next_type" options={toOptions(activityTypes)} defaultValue="follow_up" />
@@ -61,16 +61,16 @@ function CancelButton({ id }: { id: string }) {
 }
 
 function When({ a, timeZone }: { a: ActivityRow; timeZone: string }) {
-  if (a.status === "done") return <Pill tone="teal">Hecha{a.completed_at ? ` · ${formatDateTime(a.completed_at, timeZone)}` : ""}</Pill>;
+  if (a.status === "done") return <Pill tone="teal">Hecha{a.completed_at ? `, ${formatDateTime(a.completed_at, timeZone)}` : ""}</Pill>;
   if (a.status === "cancelled") return <Pill>Cancelada</Pill>;
   if (!a.due_at) return <Pill>Sin fecha</Pill>;
   const due = new Date(a.due_at);
   const today = dayIn(new Date(), timeZone);
   const day = dayIn(due, timeZone);
   const time = new Intl.DateTimeFormat("es-MX", { timeZone, hour: "2-digit", minute: "2-digit" }).format(due);
-  if (due < new Date() && day <= today) return <Pill tone="red">Vencida · {formatDateTime(a.due_at, timeZone)}</Pill>;
-  if (day === today) return <Pill tone="amber">Hoy · {time}</Pill>;
-  if (day === addDays(today, 1)) return <Pill tone="sky">Mañana · {time}</Pill>;
+  if (due < new Date() && day <= today) return <Pill tone="red">Vencida, {formatDateTime(a.due_at, timeZone)}</Pill>;
+  if (day === today) return <Pill tone="amber">Hoy, {time}</Pill>;
+  if (day === addDays(today, 1)) return <Pill tone="sky">Mañana, {time}</Pill>;
   return <Pill tone="slate">{formatDateTime(a.due_at, timeZone)}</Pill>;
 }
 

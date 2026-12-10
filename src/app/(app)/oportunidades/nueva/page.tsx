@@ -21,7 +21,7 @@ export default async function NewOpportunityPage({ searchParams }: PageProps<"/o
   // Nombres repetidos se distinguen por ciudad para que el buscador no los confunda.
   const counts = new Map<string, number>();
   for (const i of insts ?? []) counts.set(i.name, (counts.get(i.name) ?? 0) + 1);
-  const institutions = (insts ?? []).map((i) => ({ id: i.id, label: (counts.get(i.name) ?? 0) > 1 ? `${i.name} · ${i.city ?? "sin ciudad"}` : i.name }));
+  const institutions = (insts ?? []).map((i) => ({ id: i.id, label: (counts.get(i.name) ?? 0) > 1 ? `${i.name}, ${i.city ?? "sin ciudad"}` : i.name }));
 
   return (
     <div className="max-w-6xl space-y-6">
@@ -31,7 +31,7 @@ export default async function NewOpportunityPage({ searchParams }: PageProps<"/o
       </div>
       {!institutions.length ? (
         <div className="rounded-xl border border-border bg-background px-6 py-10 text-center shadow-sm">
-          <p className="text-lg font-bold">Primero registra una institución</p>
+          <p className="text-lg font-semibold">Primero registra una institución</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">Cada oportunidad pertenece a un colegio o institución.</p>
           <Link href="/instituciones/nueva" className={`${buttonVariants()} mt-4`}>Registrar institución</Link>
         </div>

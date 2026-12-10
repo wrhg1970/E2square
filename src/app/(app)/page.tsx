@@ -26,7 +26,7 @@ function HeroTile({ label, value, hint }: { label: string; value: string; hint: 
   return (
     <div className="rounded-xl border border-border bg-background p-5">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums whitespace-nowrap xl:text-3xl">{value}</p>
+      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums whitespace-nowrap xl:text-3xl">{value}</p>
       <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
     </div>
   );
@@ -67,7 +67,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const supabase = await createClient();
   const { data: meId } = await supabase.rpc("current_profile_id");
-  const { data: me } = await supabase.from("profiles").select("timezone, full_name").eq("id", meId).maybeSingle();
+  const { data: me } = await supabase.from("profiles").select("timezone").eq("id", meId).maybeSingle();
   const tz = me?.timezone ?? "America/Mexico_City";
   const today = dayIn(new Date(), tz);
   const from = isDate(sp.desde) ? sp.desde : `${today.slice(0, 7)}-01`;
@@ -109,7 +109,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ...(list ?? []).map((x) => ({ value: x.id, label: x.name ?? x.full_name ?? x.email ?? "" })),
   ];
   const greeting = new Intl.DateTimeFormat("es-MX", { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date());
-  const firstName = me?.full_name?.split(" ")[0];
 
   return (
     <div className="space-y-6">
@@ -118,7 +117,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Inicio</h1>
             <p className="text-sm text-muted-foreground">
-              {firstName ? `Hola, ${firstName} · ` : ""}{greeting} · Cifras en {m?.currency ?? "—"}. <Link href="/mi-dia" className="underline">Ir a Mi día</Link>
+              {greeting.charAt(0).toUpperCase() + greeting.slice(1)}, cifras en {m?.currency ?? "—"}. <Link href="/mi-dia" className="underline">Ir a Mi día</Link>
             </p>
           </div>
           {canExport.data && (
@@ -137,7 +136,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                     <p className="font-semibold">{goal.name}</p>
                     <p className="mt-1 text-xs text-muted-foreground tabular-nums">{formatGoalValue(goal.actual, goal.currency_code)} de {formatGoalValue(goal.target, goal.currency_code)}</p>
                     <p className="mt-1 text-xs font-semibold text-teal-300 tabular-nums">
-                      {goalPct >= 100 ? "¡Meta cumplida!" : `Faltan ${formatGoalValue(Number(goal.target) - Number(goal.actual), goal.currency_code)}`}
+                      {goalPct >= 100 ? "Meta cumplida" : `Faltan ${formatGoalValue(Number(goal.target) - Number(goal.actual), goal.currency_code)}`}
                     </p>
                   </div>
                 </>
@@ -152,22 +151,22 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <HeroTile
               label="Venta ganada"
               value={money(m.won_amount)}
-              hint={<>{m.won_count} ganadas · {m.won_units} unidades{delta !== null && <> · <span className={delta >= 0 ? "font-semibold text-teal-300" : "font-semibold text-red-300"}>{delta >= 0 ? "▲" : "▼"} {Math.abs(delta)}%</span> vs. periodo anterior</>}</>}
+              hint={<>{m.won_count} ganadas, {m.won_units} unidades{delta !== null && <>, <span className={delta >= 0 ? "font-semibold text-teal-300" : "font-semibold text-red-300"}>{delta >= 0 ? "+" : "−"}{Math.abs(delta)}%</span> vs. periodo anterior</>}</>}
             />
-            <HeroTile label="Pipeline abierto" value={money(m.open_amount)} hint={`${m.open_count} oportunidades · ponderado ${money(m.open_weighted)}`} />
+            <HeroTile label="Pipeline abierto" value={money(m.open_amount)} hint={`${m.open_count} oportunidades, ponderado ${money(m.open_weighted)}`} />
             <HeroTile label="Forecast del periodo" value={money(m.forecast)} hint="Lo que probablemente cierra en el periodo" />
           </section>
         )}
       </div>
 
-      <form className="flex flex-wrap items-end gap-3">
-        <nav aria-label="Periodo" className="flex flex-wrap items-center gap-2 self-end">
+      <form className="flex flex-wrap items-end gap-3 xl:flex-nowrap">
+        <nav aria-label="Periodo" className="flex shrink-0 items-center gap-2 self-end">
           {presets.map((p) => (
             <Link key={p.kind} href={presetHref(p.kind)} aria-current={preset === p ? "page" : undefined} className={`${chip} aria-[current=page]:border-band aria-[current=page]:bg-band aria-[current=page]:text-white`}>{p.label}</Link>
           ))}
         </nav>
-        <Field label="Desde" name="desde" type="date" defaultValue={from} className="w-40" />
-        <Field label="Hasta" name="hasta" type="date" defaultValue={to} className="w-40" />
+        <Field label="Desde" name="desde" type="date" defaultValue={from} className="w-36" />
+        <Field label="Hasta" name="hasta" type="date" defaultValue={to} className="w-36" />
         <SelectField label="Vendedor" name="vendedor" defaultValue={owner ?? ""} options={opt(profiles.data)} />
         <SelectField label="Oficina" name="oficina" defaultValue={office ?? ""} options={opt(offices.data)} />
         <SelectField label="Producto" name="producto" defaultValue={productId ?? ""} options={opt(products.data)} />
@@ -216,12 +215,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </section>
 
             <section className="space-y-3 rounded-xl border border-border bg-background p-5 shadow-sm">
-              <h2 className="text-lg font-semibold">Conversión por etapa{product ? ` · ${product.name}` : ""}</h2>
+              <h2 className="text-lg font-semibold">Conversión por etapa{product ? `, ${product.name}` : ""}</h2>
               <p className="text-xs text-muted-foreground">Oportunidades creadas en el periodo que llegaron a cada etapa (o más allá).</p>
               {first === 0 ? (
                 <Empty title="Sin oportunidades nuevas en el periodo" text="Registra una oportunidad y verás cuántas avanzan en cada etapa." href="/oportunidades/nueva" cta="Nueva oportunidad" />
               ) : (
-                <Bars label="Conversión por etapa" rows={stages.map((s) => ({ key: s.stage_id, name: s.name, value: Number(s.reached), text: `${s.reached} · ${Math.round((Number(s.reached) / first) * 100)}%` }))} />
+                <Bars label="Conversión por etapa" rows={stages.map((s) => ({ key: s.stage_id, name: s.name, value: Number(s.reached), text: `${s.reached} (${Math.round((Number(s.reached) / first) * 100)}%)` }))} />
               )}
             </section>
           </div>

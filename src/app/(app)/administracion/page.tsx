@@ -111,11 +111,11 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
   const companyOptions = [{ value: "", label: "Elige una empresa" }, ...(companies.data ?? []).map((c) => ({ value: c.id, label: c.legal_name }))];
   const roleOptions = [{ value: "", label: "Elige un rol" }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: r.name }))];
 
-  // Cada producto tiene su pipeline: "Producto · Etapa" identifica la etapa sin ambigüedad.
+  // Cada producto tiene su pipeline: "Producto, Etapa" identifica la etapa sin ambigüedad.
   const productName = new Map((products.data ?? []).map((p) => [p.id, p.name]));
   const pipelineLabel = new Map((pipelines.data ?? []).map((p) => [p.id, (p.product_id && productName.get(p.product_id)) || p.name]));
   const activePipelines = new Set((pipelines.data ?? []).filter((p) => p.active).map((p) => p.id));
-  const stageLabel = new Map((stages.data ?? []).map((st) => [st.id, `${pipelineLabel.get(st.pipeline_id) ?? "Pipeline"} · ${st.name}`]));
+  const stageLabel = new Map((stages.data ?? []).map((st) => [st.id, `${pipelineLabel.get(st.pipeline_id) ?? "Pipeline"}, ${st.name}`]));
   const stageOptions = [
     { value: "", label: "Elige producto y etapa" },
     ...(stages.data ?? [])
@@ -171,7 +171,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
             <li><Ok ok={integ.whatsapp.length > 0}>WhatsApp: {integ.whatsapp.length ? integ.whatsapp.map((w) => `${w.display_phone} (${w.last_event_at ? `último aviso ${formatDateTime(w.last_event_at, tz)}` : "sin avisos todavía"})`).join(", ") : "ningún número conectado"}</Ok></li>
             <li><Ok ok={whatsappEnv() !== null}>Envío de WhatsApp: {whatsappEnv() ? "token registrado" : "falta el token de Meta en el servidor"}</Ok></li>
             {(integ.whatsapp_failed_7d > 0 || integ.whatsapp_stuck > 0) && (
-              <li><Ok ok={false}>{integ.whatsapp_failed_7d} WhatsApp fallidos en 7 días{integ.whatsapp_stuck > 0 ? ` · ${integ.whatsapp_stuck} sin confirmar` : ""}</Ok></li>
+              <li><Ok ok={false}>{integ.whatsapp_failed_7d} WhatsApp fallidos en 7 días{integ.whatsapp_stuck > 0 ? `, ${integ.whatsapp_stuck} sin confirmar` : ""}</Ok></li>
             )}
             <li><Ok ok={ai !== null}>IA: {ai ? `activa con ${providerLabel[ai.AI_PROVIDER]}` : "sin configurar"}</Ok></li>
           </ul>
@@ -225,8 +225,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
                   <li key={key} className="border-t border-border first:border-t-0">
                     <details>
                       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm hover:bg-[#f8fafc] [&::-webkit-details-marker]:hidden">
-                        <span className="min-w-0 flex-1"><span className="font-semibold">{rule.title}</span> <span className="text-muted-foreground">· {rule.when}</span></span>
-                        {current?.enabled ? <Pill tone="teal">Activa · vence en {current.days} {current.days === 1 ? "día" : "días"}</Pill> : <Pill>Apagada</Pill>}
+                        <span className="min-w-0 flex-1"><span className="font-semibold">{rule.title}</span> <span className="text-muted-foreground">{rule.when}</span></span>
+                        {current?.enabled ? <Pill tone="teal">Activa, vence en {current.days} {current.days === 1 ? "día" : "días"}</Pill> : <Pill>Apagada</Pill>}
                       </summary>
                       <div className="border-t border-dashed border-border bg-[#f8fafc] px-4 py-3">
                         <ActionForm action={saveAutomation} submitLabel="Guardar" className="flex flex-wrap items-end gap-4">
@@ -262,9 +262,9 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
                       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm hover:bg-[#f8fafc] [&::-webkit-details-marker]:hidden">
                         <span className="min-w-0 flex-1">
                           <span className="font-semibold">{stageLabel.get(r.stage_id) ?? "Etapa eliminada"}</span>{" "}
-                          <span className="text-muted-foreground">· {activityTypes[r.activity_type as keyof typeof activityTypes] ?? r.activity_type}: {r.subject}</span>
+                          <span className="text-muted-foreground">{activityTypes[r.activity_type as keyof typeof activityTypes] ?? r.activity_type}: {r.subject}</span>
                         </span>
-                        {r.enabled ? <Pill tone="teal">Activa · vence en {r.days} {r.days === 1 ? "día" : "días"}</Pill> : <Pill>Apagada</Pill>}
+                        {r.enabled ? <Pill tone="teal">Activa, vence en {r.days} {r.days === 1 ? "día" : "días"}</Pill> : <Pill>Apagada</Pill>}
                       </summary>
                       <div className="space-y-3 border-t border-dashed border-border bg-[#f8fafc] px-4 py-3">
                           <ActionForm action={saveStageAutomation} submitLabel="Guardar" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:items-end">
@@ -386,7 +386,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
                 <ActionForm action={createTeam} submitLabel="Crear equipo" className="space-y-4">
                   <FormBlock title="Nuevo equipo" cols={2}>
                     <Field label="Nombre del equipo" name="name" required />
-                    <ComboField label="Líder (opcional)" name="leader_id" options={personOptions} placeholder="Sin líder · escribe un nombre" />
+                    <ComboField label="Líder (opcional)" name="leader_id" options={personOptions} placeholder="Sin líder, escribe un nombre" />
                   </FormBlock>
                 </ActionForm>
               </Reveal>

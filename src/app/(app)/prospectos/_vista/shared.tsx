@@ -12,14 +12,14 @@ export type ViewProps = {
 };
 export const statusKeys = Object.keys(leadStatuses) as LeadStatus[];
 export const place = (l: LeadRow) => [l.city, l.region].filter(Boolean).join(", ");
-export const profile = (l: LeadRow) => [l.respondent, l.age_range, l.grade].filter(Boolean).join(" · ");
+export const profile = (l: LeadRow) => [l.respondent, l.age_range, l.grade].filter(Boolean).join(", ");
 export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 export const hrefFor = (p: { estatus?: string | null; q?: string; id?: string | null }) =>
   `/prospectos?${new URLSearchParams({ ...(p.estatus && { estatus: p.estatus }), ...(p.q && { q: p.q }), ...(p.id && { id: p.id }) })}`;
-export const th = "px-3 py-2 text-xs font-bold uppercase tracking-wide whitespace-nowrap";
+export const th = "px-3 py-2 text-xs font-semibold whitespace-nowrap";
 
 export function Avatar({ name }: { name: string }) {
-  return <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-band-2 text-xs font-bold text-white">{initials(name)}</span>;
+  return <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-band-2 text-xs font-semibold text-white">{initials(name)}</span>;
 }
 
 export function LeadFilters({ byStatus, all, status, q, archived, archivedCount }: Pick<ViewProps, "byStatus" | "all" | "status" | "q" | "archived" | "archivedCount">) {

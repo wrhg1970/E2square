@@ -57,7 +57,7 @@ export function NewInstitutionForm({ options, aiEnabled }: { options: { offices:
                   <li key={`${c.name}-${i}`} className={`rounded-lg border p-3 text-sm ${picked?.c === c ? "border-primary" : "border-border"}`}>
                     <p className="font-semibold">{c.name}</p>
                     <p className="text-muted-foreground">
-                      {[c.institution_type ? institutionTypes[c.institution_type] : null, c.city, c.region, c.country_code].filter(Boolean).join(" · ")}
+                      {[c.institution_type ? institutionTypes[c.institution_type] : null, c.city, c.region, c.country_code].filter(Boolean).join(", ")}
                     </p>
                     {c.website && <p className="truncate text-muted-foreground">{c.website}</p>}
                     {c.address && <p className="text-muted-foreground">{c.address}</p>}

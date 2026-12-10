@@ -11,7 +11,7 @@ const SOURCES = ["Feria educativa", "Referido", "Sitio web", "Llamada en frío",
 export function Group({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
     <fieldset className={`space-y-3 rounded-xl border border-border bg-background shadow-sm p-4 ${className ?? ""}`}>
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</legend>
+      <legend className="px-1 text-xs font-semibold text-muted-foreground">{title}</legend>
       {children}
     </fieldset>
   );
@@ -81,8 +81,8 @@ export function InstitutionFields({
       </Group>
 
       <details className="rounded-xl border border-border bg-background p-4 shadow-sm lg:col-span-2">
-        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Datos fiscales y del grupo <span className="font-normal normal-case tracking-normal">· opcional</span>
+        <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
+          Datos fiscales y del grupo <span className="font-normal normal-case tracking-normal">(opcional)</span>
         </summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Razón social" name="legal_name" defaultValue={v(values.legal_name)} />

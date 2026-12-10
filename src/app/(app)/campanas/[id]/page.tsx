@@ -55,8 +55,8 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
         </div>
         <p className="text-sm text-muted-foreground">
           {campaignTypes[c.campaign_type as keyof typeof campaignTypes]}
-          {!c.is_template && <> · {formatDay(c.start_date)}{c.end_date ? ` – ${formatDay(c.end_date)}` : ""}</>}
-          {" "}· Presupuesto {money(Number(c.budget_amount))}{c.is_template && c.lead_goal ? ` · Meta de ${c.lead_goal} leads` : ""}
+          {!c.is_template && <>, {formatDay(c.start_date)}{c.end_date ? ` – ${formatDay(c.end_date)}` : ""}</>}
+          , presupuesto {money(Number(c.budget_amount))}{c.is_template && c.lead_goal ? `, meta de ${c.lead_goal} leads` : ""}
         </p>
         {canManage && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -88,7 +88,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
         <Tile label="Leads" value={r.lead_goal ? `${r.leads} de ${r.lead_goal}` : String(r.leads)}
           hint={leadPct === null ? "Sin meta de leads" : `${leadPct}% de la meta`} tone={leadPct !== null && leadPct >= 100 ? "good" : "default"} />
         <Tile label="Oportunidades" value={String(r.opportunities)} hint={`Abierto ${money(r.open_amount)}`} />
-        <Tile label="Ganado" value={money(r.won_amount)} hint={`${r.won_count} ventas · margen ${money(r.won_margin)}`} tone={r.won_count ? "good" : "default"} />
+        <Tile label="Ganado" value={money(r.won_amount)} hint={`${r.won_count} ventas, margen ${money(r.won_margin)}`} tone={r.won_count ? "good" : "default"} />
         <Tile label="Costo real" value={money(r.cost)} />
         <Tile label="ROI" value={r.roi_pct === null ? "—" : `${r.roi_pct}%`} hint="(Margen ganado − costo) / costo" />
         <Tile label="Tareas pendientes" value={String(r.tasks_pending)} hint="Seguimientos aún sin hacer" tone={r.tasks_pending ? "warn" : "default"} />
@@ -205,7 +205,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
                 <tr key={m.id} className="border-t border-border">
                   <td className="py-2 pr-4">
                     <Link href={`/instituciones/${m.institution_id}`} className="hover:underline">{inst.get(m.institution_id)?.name ?? "—"}</Link>
-                    {inst.get(m.institution_id)?.city && <span className="text-muted-foreground"> · {inst.get(m.institution_id)?.city}</span>}
+                    {inst.get(m.institution_id)?.city && <span className="text-muted-foreground">, {inst.get(m.institution_id)?.city}</span>}
                   </td>
                   <td className="py-2 pr-4">{m.contact_id ? contact.get(m.contact_id) ?? "—" : "Sin contacto"}</td>
                   <td className="py-2 pr-4">{m.consent_basis === "granted" ? <Pill tone="teal">Registrado</Pill> : <Pill>Sin registrar</Pill>}</td>

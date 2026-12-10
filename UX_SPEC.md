@@ -55,3 +55,13 @@ Lineamientos aprobados por Will al rediseñar las pantallas, con su componente e
 - Estados vacíos que explican qué hacer y ofrecen el botón para hacerlo: `EmptyState`. Los bloques vacíos de un tablero no se muestran.
 - Listas largas (personas, productos) con buscador en vez de desplegable: `ComboField` (el servidor sigue validando el id).
 - Pantallas con muchas secciones (Administración) se parten en pestañas para que lo buscado quede arriba sin desplazarse.
+
+## Estilo "Pulida" (2026-12-08)
+Will eligió la opción A tras la revisión con Hallmark y Unslop (capturas en `disenos/ui-hallmark/`):
+- Menú en grupos (`navGroups` en `nav-items.ts`): Mi trabajo, Clientes, Comunicación, Resultados, Configuración.
+- Etiquetas, encabezados de tabla y leyendas en minúsculas normales; nada de `uppercase tracking-wide`.
+- Pesos 400 a 600 (`font-semibold` como máximo); la jerarquía la dan tamaño y color.
+- No unir datos con punto medio (·): frase con comas o paréntesis.
+- Sin saludos ni signos de exclamación; sin "+" ni flechas pegadas al texto (usar el ícono `Plus`).
+- Tarjetas con línea fina, sin sombra; sin caja dentro de caja.
+- Etapas abiertas en un solo tono; solo Ganada (teal) y Perdida (rojo) llevan color.

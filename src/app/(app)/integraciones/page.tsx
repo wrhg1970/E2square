@@ -107,7 +107,7 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/int
       <section className="space-y-2 rounded-xl border border-border bg-background shadow-sm p-5">
         <h2 className="flex flex-wrap items-center gap-2 font-semibold">Inteligencia artificial {ai ? <Pill tone="teal">Activa</Pill> : <Pill tone="amber">Pendiente</Pill>}</h2>
         {ai ? (
-          <p className="text-sm">Activa con {providerLabel[ai.AI_PROVIDER]} · modelo {ai.AI_MODEL ?? DEFAULT_MODELS[ai.AI_PROVIDER]}. Se usa en &ldquo;Resumen y riesgos&rdquo; de cada oportunidad, solo cuando alguien lo pide.</p>
+          <p className="text-sm">Activa con {providerLabel[ai.AI_PROVIDER]}, modelo {ai.AI_MODEL ?? DEFAULT_MODELS[ai.AI_PROVIDER]}. Se usa en &ldquo;Resumen y riesgos&rdquo; de cada oportunidad, solo cuando alguien lo pide.</p>
         ) : (
           <p className="text-sm text-muted-foreground">Pendiente: el administrador debe elegir Gemini o Claude y registrar su clave en el servidor (ver README, sección IA).</p>
         )}
@@ -131,7 +131,7 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/int
             {(waAccounts ?? []).map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
-                  <span className="font-medium">{a.display_phone}</span> · {a.last_event_at ? `Último mensaje recibido: ${formatDateTime(a.last_event_at, tz)}` : "Aún no llegan mensajes"}
+                  <span className="font-medium">{a.display_phone}</span>, {a.last_event_at ? `Último mensaje recibido: ${formatDateTime(a.last_event_at, tz)}` : "Aún no llegan mensajes"}
                 </span>
                 {canAdmin && (
                   <form action={removeWhatsappAccount.bind(null, a.id)}>
@@ -162,7 +162,7 @@ export default async function IntegrationsPage({ searchParams }: PageProps<"/int
           <ul className="divide-y divide-border text-sm">
             {(waTemplates ?? []).map((t) => (
               <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span><span className="font-medium">{t.name}</span> ({t.language}) · {t.body_preview}</span>
+                <span><span className="font-medium">{t.name}</span> ({t.language}), {t.body_preview}</span>
                 {canAdmin && (
                   <form action={deleteTemplate.bind(null, t.id)}>
                     <button type="submit" className="text-sm text-red-700 underline">Quitar plantilla</button>

@@ -17,7 +17,7 @@ export function GoalBar({ g }: { g: GoalProgress }) {
       <div className="flex justify-between gap-2 text-sm">
         <span className="font-medium">{g.name}</span>
         <span className="tabular-nums text-muted-foreground">
-          {formatGoalValue(g.actual, g.currency_code)} de {formatGoalValue(g.target, g.currency_code)} · <strong className="text-foreground">{pct}%</strong>
+          {formatGoalValue(g.actual, g.currency_code)} de {formatGoalValue(g.target, g.currency_code)}, <strong className="text-foreground">{pct}%</strong>
         </span>
       </div>
       <div role="progressbar" aria-label={g.name} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-2 rounded-full bg-muted">

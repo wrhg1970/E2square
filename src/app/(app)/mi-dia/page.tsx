@@ -19,7 +19,7 @@ function Block({ title, count, children, tone, hint }: { title: string; count: n
   return (
     <section className={`space-y-2 rounded-xl border bg-background p-5 shadow-sm ${tone === "alert" ? "border-red-200 border-l-4 border-l-red-500" : "border-border"}`}>
       <h2 className={`flex items-center gap-2 font-semibold ${tone === "alert" ? "text-red-700" : ""}`}>
-        {title} <span className="rounded-full bg-muted px-2 text-xs font-bold text-foreground">{count}</span>
+        {title} <span className="rounded-full bg-muted px-2 text-xs font-semibold text-foreground">{count}</span>
       </h2>
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       {children}
@@ -122,7 +122,7 @@ export default async function MyDayPage() {
             {idle.map((o) => (
               <li key={o.id} className="flex justify-between gap-2 py-2">
                 <Link href={`/oportunidades/${o.id}`} className="font-medium hover:underline">{o.name}</Link>
-                <span className="text-muted-foreground">{instName.get(o.institution_id)} · {formatMoney(o.amount, o.currency_code)}</span>
+                <span className="text-muted-foreground">{instName.get(o.institution_id)}, {formatMoney(o.amount, o.currency_code)}</span>
               </li>
             ))}
           </ul>
@@ -132,7 +132,7 @@ export default async function MyDayPage() {
             {late.map((o) => (
               <li key={o.id} className="flex justify-between gap-2 py-2">
                 <Link href={`/oportunidades/${o.id}`} className="font-medium hover:underline">{o.name}</Link>
-                <span className="text-muted-foreground">{instName.get(o.institution_id)} · cierre {formatDay(o.expected_close_date!)}</span>
+                <span className="text-muted-foreground">{instName.get(o.institution_id)}, cierre {formatDay(o.expected_close_date!)}</span>
               </li>
             ))}
           </ul>

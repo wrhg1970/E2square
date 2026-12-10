@@ -79,7 +79,7 @@ export default async function QueriesPage({ searchParams }: PageProps<"/consulta
           <>
             <h2 className="text-lg font-semibold">
               {queryMetrics[spec.data.metric]}{spec.data.group !== "total" && ` por ${queryGroups[spec.data.group].toLowerCase()}`}
-              <span className="text-sm font-normal text-muted-foreground"> · {formatDay(spec.data.from)} a {formatDay(spec.data.to)}</span>
+              <span className="text-sm font-normal text-muted-foreground">, {formatDay(spec.data.from)} a {formatDay(spec.data.to)}</span>
             </h2>
             {question && <p className="text-sm text-muted-foreground">Pregunta: &ldquo;{question}&rdquo;</p>}
             {rows.length === 0 ? (

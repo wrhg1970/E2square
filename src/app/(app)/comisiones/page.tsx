@@ -80,7 +80,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/comi
   const oppName = new Map((opps ?? []).map((o) => [o.id, o.name]));
   const person = new Map((profiles.data ?? []).map((p) => [p.id, p.full_name || p.email]));
   const rawName = new Map((products.data ?? []).map((p) => [p.id, p.name]));
-  const productName = new Map((products.data ?? []).map((p) => [p.id, p.supplier_id ? `${rawName.get(p.supplier_id)} · ${p.name}` : p.name]));
+  const productName = new Map((products.data ?? []).map((p) => [p.id, p.supplier_id ? `${rawName.get(p.supplier_id)}, ${p.name}` : p.name]));
   const totalOf = (st: Status) => {
     const r = (month.data ?? []).filter((c) => c.status === st);
     return r.length ? totalsByCurrency(r, (c) => c.currency_code, (c) => Number(c.amount)) : "—";
@@ -143,7 +143,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/comi
       ) : (
         <div className="space-y-3">
           <p className="text-sm">
-            {rows.length} {rows.length === 1 ? "comisión" : "comisiones"} · Total: <span className="font-semibold tabular-nums">{total}</span>
+            {rows.length} {rows.length === 1 ? "comisión" : "comisiones"}, Total: <span className="font-semibold tabular-nums">{total}</span>
           </p>
           <div className="table-card">
             <table className="w-full text-left text-sm">
@@ -289,7 +289,7 @@ export default async function CommissionsPage({ searchParams }: PageProps<"/comi
             <ul className="space-y-2 text-sm">
               {pendingTiers.map((g) => (
                 <li key={g.id} className="flex flex-wrap items-center gap-3">
-                  <span>{g.name} · {person.get(g.owner_id!) ?? "—"} · terminó el {formatDay(g.period_end)}</span>
+                  <span>{g.name}, {person.get(g.owner_id!) ?? "—"}, terminó el {formatDay(g.period_end)}</span>
                   <ActionForm action={closeGoalTier} submitLabel="Calcular escalón" submitVariant="outline" className="flex items-center gap-2">
                     <input type="hidden" name="goal_id" value={g.id} />
                   </ActionForm>

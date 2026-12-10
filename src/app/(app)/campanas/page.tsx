@@ -174,7 +174,7 @@ export default async function CampaignsPage({ searchParams }: PageProps<"/campan
                       <td className="whitespace-nowrap py-2 pr-4">{formatDay(c.start_date)}{c.end_date ? ` – ${formatDay(c.end_date)}` : ""}</td>
                       <td className="py-2 pr-4 tabular-nums">{count(c.id)}</td>
                       <td className="whitespace-nowrap py-2 pr-4 tabular-nums">
-                        {c.lead_goal ? <>{leads(c.id)} de {c.lead_goal} <span className="text-xs text-muted-foreground">· {progressPct(leads(c.id), c.lead_goal)}%</span></> : leads(c.id)}
+                        {c.lead_goal ? <>{leads(c.id)} de {c.lead_goal} <span className="text-xs text-muted-foreground">({progressPct(leads(c.id), c.lead_goal)}%)</span></> : leads(c.id)}
                       </td>
                       <td className="whitespace-nowrap py-2 pr-4 tabular-nums">{formatMoney(Number(c.budget_amount), c.currency_code)}</td>
                       <td className="whitespace-nowrap py-2 pr-4 tabular-nums">{formatMoney(Number(c.actual_cost), c.currency_code)}</td>
