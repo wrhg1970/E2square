@@ -16,6 +16,18 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
   redirect("/");
 }
 
+// Google: Supabase crea la cuenta si no existe, pero sin invitación queda en "Sin acceso todavía".
+export async function signInWithGoogle() {
+  const origin = (await headers()).get("origin");
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${origin}/auth/callback`, queryParams: { prompt: "select_account" } },
+  });
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
+}
+
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
