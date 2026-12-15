@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/ui/action-form";
-import { SelectField } from "@/components/ui/field";
+import { Field, SelectField } from "@/components/ui/field";
 import { createClient } from "@/lib/supabase/server";
-import { addUserScope, removeUserScope, setUserRole, setUserStatus } from "@/modules/admin/actions";
+import { addUserScope, removeUserScope, setUserRole, setUserStatus, updateUserProfile } from "@/modules/admin/actions";
 
 const scopeLabels = { organization: "Toda la organización", company: "Empresa", business_unit: "Unidad de negocio", office: "Oficina", territory: "Territorio" } as const;
 
 export default async function UserPage({ params }: PageProps<"/administracion/usuarios/[id]">) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: user }, { data: me }, canUsers, roles, myRoles, scopes, org, companies, units, offices, territories] = await Promise.all([
+  const [{ data: user }, { data: me }, canUsers, canStructure, roles, myRoles, scopes, org, companies, units, offices, territories, teams, membership] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email, status").eq("id", id).maybeSingle(),
     supabase.rpc("current_profile_id"),
     supabase.rpc("has_permission", { permission: "admin.users" }),
+    supabase.rpc("has_permission", { permission: "admin.structure" }),
     supabase.from("roles").select("id, name").order("name"),
     supabase.from("profile_roles").select("role_id").eq("profile_id", id),
     supabase.from("user_scopes").select("id, scope_type, scope_id").eq("profile_id", id),
@@ -22,6 +23,8 @@ export default async function UserPage({ params }: PageProps<"/administracion/us
     supabase.from("business_units").select("id, name").order("name"),
     supabase.from("offices").select("id, name").order("name"),
     supabase.from("territories").select("id, name").order("name"),
+    supabase.from("teams").select("id, name").order("name"),
+    supabase.from("team_members").select("team_id").eq("profile_id", id).maybeSingle(),
   ]);
   if (!user) notFound();
 
@@ -48,6 +51,24 @@ export default async function UserPage({ params }: PageProps<"/administracion/us
         <p className="text-sm text-muted-foreground">Solo quien administra usuarios puede cambiar roles, estado o ámbitos.</p>
       ) : (
         <>
+          <section className="space-y-3 border-t border-border pt-6">
+            <h2 className="text-lg font-semibold">Datos</h2>
+            <ActionForm action={updateUserProfile.bind(null, user.id)} submitLabel="Guardar datos" className="space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Nombre completo" name="full_name" required maxLength={120} defaultValue={user.full_name} />
+                {canStructure.data && (teams.data ?? []).length > 0 ? (
+                  <SelectField label="Equipo" name="team_id" defaultValue={membership.data?.team_id ?? ""}
+                    options={[{ value: "", label: "Sin equipo" }, ...(teams.data ?? []).map((t) => ({ value: t.id, label: t.name }))]} />
+                ) : (
+                  <p className="self-end text-sm text-muted-foreground">
+                    Equipo: {(teams.data ?? []).find((t) => t.id === membership.data?.team_id)?.name ?? "sin equipo"}
+                  </p>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground">El correo es con el que entra; para cambiarlo, invita el correo nuevo y desactiva este usuario.</p>
+            </ActionForm>
+          </section>
+
           <section className="space-y-3 border-t border-border pt-6">
             <h2 className="text-lg font-semibold">Rol</h2>
             <p className="text-sm text-muted-foreground">El rol define qué puede hacer (crear, editar catálogo, metas, exportar…).</p>

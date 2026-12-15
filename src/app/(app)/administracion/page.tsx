@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { ActionForm } from "@/components/ui/action-form";
 import { ComboField } from "@/components/ui/combo-field";
 import { Field, SelectField } from "@/components/ui/field";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { InvitationActions } from "@/modules/admin/invitation-actions";
 import { scoreFactors } from "@/modules/institutions/scoring";
 import { addExchangeRate, deleteStageAutomation, saveAutomation, saveStageAutomation, updateScoreWeights, createBusinessUnit, createCompany, createInvitation, createOffice, createTeam, removeTeamMember, setTeamMember, updateOrgSettings } from "@/modules/admin/actions";
 import { automationRules } from "@/modules/admin/schemas";
@@ -136,6 +138,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
       </label>
     </>
   );
+
+  // Con service_role se sabe si la persona invitada ya entró alguna vez; sin él, "Aceptada" solo dice que su cuenta existe.
+  const admin = tab === "usuarios" && canUsers.data && (invitations.data ?? []).some((i) => i.accepted_at) ? createAdminClient() : null;
+  // shortcut: una sola página de 1000 cuentas, suficiente para el equipo; paginar si algún día crece.
+  const authUsers = admin ? (await admin.auth.admin.listUsers({ perPage: 1000 })).data?.users ?? [] : null;
+  const signedIn = new Set((authUsers ?? []).filter((u) => u.last_sign_in_at).map((u) => u.email?.toLowerCase()));
+  const inviteStatus = (i: NonNullable<typeof invitations.data>[number]) =>
+    !i.accepted_at ? "pending" : !authUsers ? "accepted" : signedIn.has(i.email) ? "active" : "not_entered";
 
   const activeUsers = (profiles.data ?? []).filter((p) => p.status === "active").length;
   const pendingInvites = (invitations.data ?? []).filter((i) => !i.accepted_at).length;
@@ -426,7 +436,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
       )}
 
       {tab === "usuarios" && (
-        <Section title="Usuarios" hint="Toca un nombre para cambiar su rol, qué cartera ve o desactivarlo.">
+        <Section title="Usuarios" hint="Toca un nombre para editar sus datos, rol, equipo, qué cartera ve o desactivarlo.">
           {canUsers.data && (
             <Reveal label="Invitar usuario">
               <ActionForm action={createInvitation} submitLabel="Invitar" className="space-y-4">
@@ -440,7 +450,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
           <Table
             headers={["Nombre", "Correo", "Roles", "Estado"]}
             rows={(profiles.data ?? []).map((p) => [
-              <Link key={p.id} href={`/administracion/usuarios/${p.id}`} className="font-medium hover:underline">{p.full_name || "—"}</Link>,
+              <Link key={p.id} href={`/administracion/usuarios/${p.id}`} className="font-medium hover:underline">{p.full_name || "Sin nombre"}</Link>,
               p.email,
               (profileRoles.data ?? []).filter((pr) => pr.profile_id === p.id).map((pr) => roleName.get(pr.role_id)).join(", ") || "—",
               p.status === "active" ? <Pill key="s" tone="teal">Activo</Pill> : <Pill key="s">Inactivo</Pill>,
@@ -450,9 +460,21 @@ export default async function AdminPage({ searchParams }: PageProps<"/administra
           {canUsers.data && (invitations.data ?? []).length > 0 && (
             <>
               <h3 className="text-sm font-semibold">Invitaciones</h3>
+              <p className="text-sm text-muted-foreground">Reenvía el correo si no le llegó, o borra la invitación si fue un error. A quien ya entró se le desactiva desde su ficha.</p>
               <Table
-                headers={["Correo", "Rol", "Estado"]}
-                rows={(invitations.data ?? []).map((i) => [i.email, roleName.get(i.role_id) ?? "—", i.accepted_at ? <Pill key="s" tone="teal">Aceptada</Pill> : <Pill key="s" tone="amber">Pendiente</Pill>])}
+                headers={["Correo", "Rol", "Estado", "Acciones"]}
+                rows={(invitations.data ?? []).map((i) => {
+                  const st = inviteStatus(i);
+                  return [
+                    i.email,
+                    roleName.get(i.role_id) ?? "—",
+                    st === "pending" ? <Pill key="s" tone="amber">Pendiente</Pill>
+                      : st === "not_entered" ? <Pill key="s" tone="amber">Enviada, no ha entrado</Pill>
+                      : st === "active" ? <Pill key="s" tone="teal">Ya entró</Pill>
+                      : <Pill key="s" tone="teal">Aceptada</Pill>,
+                    st === "pending" || st === "not_entered" ? <InvitationActions key="a" id={i.id} email={i.email} /> : null,
+                  ];
+                })}
                 empty=""
               />
             </>

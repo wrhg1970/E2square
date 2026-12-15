@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { CURRENCIES } from "@/modules/catalog/labels";
 import { scoreWeightsSchema } from "@/modules/institutions/scoring";
-import { automationSchema, stageAutomationSchema, businessUnitSchema, companySchema, exchangeRateSchema, invitationSchema, officeSchema, teamMemberSchema, teamSchema } from "./schemas";
+import { automationSchema, stageAutomationSchema, businessUnitSchema, companySchema, exchangeRateSchema, invitationSchema, officeSchema, teamMemberSchema, teamSchema, userProfileSchema } from "./schemas";
 
 // La autorización real la aplica RLS en la base; aquí solo validamos y traducimos errores.
 async function insertInto(table: string, schema: z.ZodType, formData: FormData, success: string): Promise<ActionState> {
@@ -133,6 +133,49 @@ export async function addExchangeRate(_prev: ActionState, formData: FormData) {
 }
 
 // ===== Usuarios: rol, estado y ámbitos. RLS exige admin.users; la base impide auto-bloquearse. =====
+// Reenviar: vuelve a mandar el correo de Supabase (si la persona ya entró, solo avisa que ya tiene cuenta).
+export async function resendInvitation(invitationId: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const [{ data: inv }, { data: allowed }] = await Promise.all([
+    supabase.from("invitations").select("email").eq("id", invitationId).maybeSingle(),
+    supabase.rpc("has_permission", { permission: "admin.users" }),
+  ]);
+  if (!allowed) return { error: "No tienes permiso para invitar usuarios." };
+  if (!inv) return { error: "Esa invitación ya no existe." };
+  return sendInvitationEmail(inv.email);
+}
+
+// Borrar: quita la invitación. Si ya se había creado su cuenta pero nunca entró, también borra esa cuenta
+// (y su perfil vacío) para que la liga del correo deje de servir. A quien ya entró se le desactiva, no se borra.
+export async function deleteInvitation(invitationId: string): Promise<ActionState> {
+  const supabase = await createClient();
+  const [{ data: inv }, { data: allowed }] = await Promise.all([
+    supabase.from("invitations").select("id, email, accepted_at").eq("id", invitationId).maybeSingle(),
+    supabase.rpc("has_permission", { permission: "admin.users" }),
+  ]);
+  if (!allowed) return { error: "No tienes permiso para borrar invitaciones." };
+  if (!inv) return { error: "Esa invitación ya no existe." };
+  if (inv.accepted_at) {
+    const { data: profile } = await supabase.from("profiles").select("auth_user_id").eq("email", inv.email).maybeSingle();
+    if (profile) {
+      const admin = createAdminClient();
+      if (!admin) return { error: "Esta persona ya tiene cuenta. Desactívala desde su ficha (o agrega SUPABASE_SERVICE_ROLE_KEY en Vercel para poder borrarla)." };
+      const { data: auth } = await admin.auth.admin.getUserById(profile.auth_user_id);
+      if (auth.user?.last_sign_in_at) return { error: "Esta persona ya entró al CRM. Para quitarle el acceso, desactívala desde su ficha." };
+      const { error } = await admin.auth.admin.deleteUser(profile.auth_user_id);
+      if (error) {
+        console.error("deleteUser", error);
+        return { error: `No se pudo borrar su cuenta (${error.message}). Desactívala desde su ficha.` };
+      }
+    }
+  }
+  const { data, error } = await supabase.from("invitations").delete().eq("id", inv.id).select("id");
+  if (error) return { error: dbErrorMessage(error) };
+  if (!data?.length) return { error: "No se pudo borrar la invitación." };
+  revalidatePath("/administracion");
+  return { success: `Invitación de ${inv.email} borrada.` };
+}
+
 const isUuid = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 const SCOPE_TYPES = ["organization", "company", "business_unit", "office", "territory"] as const;
 
@@ -159,6 +202,28 @@ export async function setUserStatus(profileId: string, _prev: ActionState, formD
   if (!data?.length) return { error: "No tienes permiso para cambiar usuarios." };
   revalidatePath(`/administracion/usuarios/${profileId}`);
   return { success: status === "active" ? "Usuario reactivado." : "Usuario desactivado: ya no puede entrar." };
+}
+
+// Datos del usuario: nombre y equipo. El equipo requiere además admin.structure (RLS de team_members).
+export async function updateUserProfile(profileId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = userProfileSchema.safeParse(Object.fromEntries(formData));
+  if (!isUuid(profileId)) return { error: "Usuario no válido." };
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("profiles").update({ full_name: parsed.data.full_name }).eq("id", profileId).select("id");
+  if (error) return { error: dbErrorMessage(error) };
+  if (!data?.length) return { error: "No tienes permiso para cambiar usuarios." };
+  const teamId = parsed.data.team_id;
+  if (teamId !== undefined) {
+    const { data: orgId } = await supabase.rpc("current_org_id");
+    const team = teamId
+      ? await supabase.from("team_members").upsert({ organization_id: orgId, team_id: teamId, profile_id: profileId }, { onConflict: "profile_id" })
+      : await supabase.from("team_members").delete().eq("profile_id", profileId);
+    if (team.error) return { error: `Nombre guardado, pero el equipo no: ${dbErrorMessage(team.error)}` };
+  }
+  revalidatePath(`/administracion/usuarios/${profileId}`);
+  revalidatePath("/administracion");
+  return { success: "Datos guardados." };
 }
 
 // El valor llega como "tipo:id" desde un solo selector.
