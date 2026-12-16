@@ -37,6 +37,12 @@ export const invitationSchema = z.object({
   role_id: z.uuid("Elige un rol"),
 });
 
+export const userProfileSchema = z.object({
+  full_name: z.string().trim().min(1, "Escribe el nombre").max(120, "Nombre demasiado largo"),
+  // Vacío = sin equipo.
+  team_id: z.union([z.literal(""), z.uuid("Elige un equipo")]).optional(),
+});
+
 export const exchangeRateSchema = z
   .object({
     base_currency: z.enum(CURRENCIES, "Elige la moneda base"),

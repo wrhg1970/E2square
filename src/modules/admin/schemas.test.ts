@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { automationSchema, stageAutomationSchema, companySchema, invitationSchema, officeSchema } from "./schemas";
+import { automationSchema, stageAutomationSchema, companySchema, invitationSchema, officeSchema, userProfileSchema } from "./schemas";
 
 const uuid = "3f1c2a8e-9b7d-4c1e-8a2b-1d2e3f4a5b6c";
 
@@ -20,6 +20,12 @@ describe("admin schemas", () => {
     const base = { name: "CDMX", company_id: uuid, business_unit_id: "", country_code: "MX" };
     expect(officeSchema.parse({ ...base, timezone: "America/Mexico_City" }).business_unit_id).toBeNull();
     expect(officeSchema.safeParse({ ...base, timezone: "Mexico/Inventada" }).success).toBe(false);
+  });
+
+  it("usuario: nombre obligatorio y equipo opcional", () => {
+    expect(userProfileSchema.parse({ full_name: " Ana López ", team_id: "" })).toEqual({ full_name: "Ana López", team_id: "" });
+    expect(userProfileSchema.safeParse({ full_name: "  " }).success).toBe(false);
+    expect(userProfileSchema.safeParse({ full_name: "Ana", team_id: "x" }).success).toBe(false);
   });
 
   it("invitación normaliza el correo", () => {
